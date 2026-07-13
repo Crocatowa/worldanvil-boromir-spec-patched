@@ -1,0 +1,37 @@
+type: object
+title: Calendar - Update
+description: |
+  Request body for `PATCH /calendar?id={id}`. All fields are optional;
+  supply any subset to perform a partial update. Confirmed by live
+  probe (title-only update).
+properties:
+  title:
+    type: string
+  slug:
+    type: string
+    nullable: true
+  description:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+  parent:
+    description: |
+      Move the calendar to a different folder. Use `{"id": "-1"}` for
+      the world root or `{"id": "<folder-uuid>"}` for a specific
+      folder.
+    type: object
+    properties:
+      id:
+        type: string
+        example: "-1"

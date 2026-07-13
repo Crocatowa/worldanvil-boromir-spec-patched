@@ -1,0 +1,159 @@
+chronicle:
+  get:
+    tags:
+    - Chronicle
+    summary: Read Chronicle
+    description: Retrieve the metadata of a chronicle. This endpoint does not return the actual content of the chronicle.
+    operationId: readChronicle
+    parameters:
+    - name: id
+      in: query
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [ '-1', '0', '1', '2' ]
+    responses:
+      '200':
+        description: 'The core metadata of a chronicle.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/chronicle.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  put:
+    tags:
+    - Chronicle
+    summary: Create Chronicle
+    description: Create a new chronicle. Required body fields are `title` and `world.id`.
+    operationId: createChronicle
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - title
+              - world
+            properties:
+              title:
+                type: string
+                example: Chronicle of the World
+              world:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+    responses:
+      '200':
+        description: 'The newly-created chronicle.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/chronicle.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  delete:
+    tags:
+    - Chronicle
+    summary: Delete Chronicle
+    description: Delete a chronicle. This action is irreversible. All data associated
+      with this entity will be deleted.
+    operationId: deleteChronicle
+    parameters:
+    - name: id
+      in: query
+      required: true
+      schema:
+        type: string
+        format: uuid
+    responses:
+      '200':
+        description: 'Successfully deleted the chronicle.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  patch:
+    tags:
+    - Chronicle
+    summary: Update Chronicle
+    description: Update the chronicle metadata. This endpoint does not update the actual content of the chronicle.
+    operationId: updateChronicle
+    parameters:
+    - name: id
+      in: query
+      required: true
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/chronicle.update.yml'
+    responses:
+      '200':
+        description: 'Returns the updated chronicle.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/chronicle.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

@@ -1,0 +1,50 @@
+type: object
+title: Calendar - Create
+description: |
+  Request body for `PUT /calendar`. Required fields are `title` and
+  `world.id`. The world id MUST be nested inside a `world` object;
+  passing it via query string or as `worldId` returns 422
+  "No World Id Provided". Body shape confirmed by live probe and
+  cross-referenced against pywaclient's test suite.
+required:
+  - title
+  - world
+properties:
+  title:
+    type: string
+    example: New Calendar
+  world:
+    type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        format: uuid
+        description: 'Id of the parent world.'
+  parent:
+    description: |
+      Optional. Parent folder reference. Use `{"id": "-1"}` to leave
+      the calendar at the world root; omit or use another folder's
+      UUID id to place it inside that folder.
+    type: object
+    properties:
+      id:
+        type: string
+        example: "-1"
+  description:
+    type: string
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+    example: "tag1,tag2"
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true

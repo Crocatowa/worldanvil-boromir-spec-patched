@@ -1,0 +1,157 @@
+folder:
+  get:
+    tags:
+      - Folder
+    summary: Read Folder
+    description: |
+      Retrieve the metadata of a folder. The API returns the full
+      folder shape (including description, entityType, world, parent,
+      isEditable, success) which is a superset of the reference schema
+      modelled here. See folder.ref.yml for the subset that is
+      guaranteed to be present.
+
+      Confirmed by live probe against a Grandmaster test world on
+      2026-07-03.
+    operationId: readFolder
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: 'The core metadata of a folder.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/folder.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  put:
+    tags:
+      - Folder
+    summary: Create Folder
+    description: |
+      Create a new folder within a world. Required body fields are
+      `title`, `entityType` and `world.id`. Body shape confirmed by
+      live probe and cross-referenced against pywaclient's test suite.
+
+      NOTE: the world id MUST be nested inside the body as
+      `{"world": {"id": "<uuid>"}}`. Passing it via query string or as
+      `worldId` returns 422 "No World Id Provided".
+    operationId: createFolder
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/folder.create.yml'
+    responses:
+      '200':
+        description: 'The newly-created folder.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/folder.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  patch:
+    tags:
+      - Folder
+    summary: Update Folder
+    description: |
+      Partial update of folder metadata. Any subset of writable fields
+      may be supplied in the body. Confirmed by live probe.
+    operationId: updateFolder
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/folder.update.yml'
+    responses:
+      '200':
+        description: 'The updated folder.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/folder.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
+  delete:
+    tags:
+      - Folder
+    summary: Delete Folder
+    description: |
+      Delete a folder. This action is irreversible. Confirmed by live
+      probe on a throwaway folder.
+    operationId: deleteFolder
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: 'Successfully deleted the folder.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

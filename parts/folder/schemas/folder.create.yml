@@ -1,0 +1,78 @@
+type: object
+title: Folder - Create
+description: |
+  Request body for `PUT /folder`. Required fields are `title`,
+  `entityType` and `world.id`. Passing the world id via query string
+  or as `worldId` returns 422 "No World Id Provided"; it MUST be
+  nested inside a `world` object. Body shape confirmed by live probe
+  and cross-referenced against pywaclient's test suite.
+
+  Note on `entityType`: the WA server does NOT validate this value —
+  a nonsense string returns `200` with `entities: []` on
+  POST /world/folders. The enum below is authored from pywaclient's
+  documented set plus `Calendar` (observed live), and is intended as
+  guidance rather than a hard server-side constraint. See Phase 5.1
+  upstream report.
+required:
+  - title
+  - entityType
+  - world
+properties:
+  title:
+    type: string
+    example: New Folder
+  entityType:
+    type: string
+    description: |
+      Which kind of entity the folder holds. Authored from pywaclient's
+      documented list plus `Calendar` (observed via live probe).
+    enum:
+      - Article
+      - Block
+      - Calendar
+      - Canvas
+      - Category
+      - Chronicle
+      - Image
+      - Manuscript
+      - Map
+      - Notebook
+      - Secret
+      - Subscribergroup
+      - Timeline
+      - Variable
+      - Variablecollection
+  world:
+    type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        format: uuid
+        description: 'Id of the parent world.'
+  parent:
+    description: |
+      Optional. Parent folder reference. Use `{"id": "-1"}` to place
+      the new folder at the world root; use another folder's UUID id
+      to nest it. Omit to default to the root.
+    type: object
+    properties:
+      id:
+        type: string
+        example: "-1"
+  description:
+    type: string
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true

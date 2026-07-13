@@ -1,0 +1,31 @@
+description: |
+  The requested resource does not exist, or the caller does not have
+  access to it. Returned from JSON API routes after successful auth
+  and route resolution.
+
+  Runtime inconsistency (observed 2026-07-03): World Anvil's GET
+  handlers return the *string* "false" for the `success` field
+  instead of the boolean `false`. DELETE handlers return the boolean.
+  This schema declares the intended boolean shape. Downstream clients
+  should be lenient parsers on this field until World Anvil unifies
+  the two variants.
+
+  Routing note: if a completely unknown path is requested (no matching
+  operation in the API), World Anvil's HTTP frontend returns a
+  `text/html` branded 404 page instead of this JSON shape. Well-formed
+  API calls that reach a valid route but target a nonexistent entity
+  receive the JSON envelope defined here.
+content:
+  application/json:
+    schema:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: resource_not_found

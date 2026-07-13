@@ -1,0 +1,77 @@
+type: object
+title: Calendar Reference Schema
+description: |
+  Core metadata of a calendar. Observed shape from live-probe capture of
+  GET /calendar, PATCH /calendar, PUT /calendar and POST /world/calendars.
+
+  Runtime notes not modelled in the schema:
+
+    * GET /calendar returns additional fields not present in this ref:
+      description, months (array), systemMetadata, creationDate,
+      isEditable, success. The ref schema is reused for list, GET,
+      PATCH and PUT responses to match the existing WA spec convention.
+    * `updateDate` is observed as `null` on a freshly-created calendar
+      that has never been updated, and as a date object once modified.
+      OpenAPI 3.0.3 `$ref` cannot cleanly compose with `nullable`; the
+      generated client should tolerate either shape at runtime.
+    * `folderId` alternates between `"-1"` (string, from PATCH/GET) and
+      `-1` (integer, from PUT) — WA runtime inconsistency. See Phase
+      5.1 upstream report.
+properties:
+  id:
+    type: integer
+    format: int32
+    description: |
+      Calendar id. Calendars use INTEGER ids, unlike most WA entities
+      which use UUIDs. Confirmed by live probe (2026-07-03).
+  title:
+    type: string
+    example: "Test Calendar"
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+    example: null
+  isDraft:
+    type: boolean
+    nullable: true
+    example: null
+  entityClass:
+    type: string
+    enum: [ Calendar ]
+  icon:
+    type: string
+    enum: ["fa-solid fa-calendar-days"]
+  url:
+    type: string
+    nullable: true
+  subscribergroups:
+    type: array
+    items:
+      $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
+    example: []
+  folderId:
+    type: string
+    nullable: true
+    description: |
+      Parent folder id. WA overloads this field:
+        * `null` — no parent folder.
+        * `"-1"` (string) — sentinel meaning "no parent folder"; observed
+          in PATCH responses.
+        * `-1`  (integer) — same sentinel, but serialised as an integer;
+          observed in PUT (create) responses. This is a WA runtime bug
+          — the type should be consistent across verbs.
+        * A UUID string — the id of the parent folder.
+      Modelled as nullable string here; the generated client should
+      tolerate the observed integer variant at runtime.
+  tags:
+    type: string
+    nullable: true
+    example: "tag,tag2"
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'

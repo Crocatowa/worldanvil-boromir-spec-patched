@@ -1,0 +1,25 @@
+description: |
+  The request could not be processed due to malformed input (missing
+  required field, unparsable JSON, or invalid content type).
+
+  Live-probe caveat (observed 2026-07-03): World Anvil rarely returns
+  400 in practice. Malformed JSON bodies, wrong-typed fields, and
+  missing required fields are silently accepted, with the API
+  returning `200 {success: true, entities: []}` instead. This schema
+  reflects the intent expressed by every operation's response manifest;
+  it may not be reachable via all endpoints. Downstream clients should
+  handle 400 gracefully but not depend on receiving it.
+content:
+  application/json:
+    schema:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: bad_request

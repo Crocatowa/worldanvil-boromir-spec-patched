@@ -1,0 +1,26 @@
+title: WaDateEnvelope
+description: |
+  WA's server-side date wrapper (PHP DateTime JSON shape). NOT a scalar date.
+  Named `WaDateEnvelope` to avoid openapi-generator's built-in `Date -> java.time.LocalDate`
+  type mapping (which activates when the schema name normalises to `Date`).
+type: object
+nullable: true
+readOnly: true
+properties:
+  date:
+    type: string
+    # WA emits PHP DateTime format 'Y-m-d H:i:s.u' (space separator, microseconds,
+    # NO timezone offset). Do NOT use `format: date-time` — that maps to
+    # OffsetDateTime and fails ISO-8601 parsing. Downstream code must combine
+    # this string with the `timezone` field for a full instant.
+    nullable: false
+    example: '2022-08-23 14:00:42.000000'
+  timezone:
+    type: string
+    nullable: false
+    example: UTC
+  timezone_type:
+    type: integer
+    format: int32
+    nullable: false
+    example: 3

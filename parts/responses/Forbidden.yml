@@ -1,0 +1,25 @@
+description: |
+  The authenticated user is not permitted to perform this action on
+  this resource.
+
+  Live-probe caveat (observed 2026-07-03): World Anvil collapses
+  authorization failures to other status codes in practice — bad
+  credentials return 401, and attempts to access another user's
+  resource return 404. This schema reflects the intent expressed by
+  every operation's response manifest; no live probe surfaced a 403
+  in Batch 2 discovery. Downstream clients should handle 403 gracefully
+  but not depend on receiving it.
+content:
+  application/json:
+    schema:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: forbidden

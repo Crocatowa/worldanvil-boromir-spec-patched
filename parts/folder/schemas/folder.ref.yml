@@ -1,0 +1,74 @@
+type: object
+title: Folder Reference Schema
+description: |
+  Core metadata of a folder. Observed shape from live-probe capture of
+  GET /folder, PUT /folder, PATCH /folder and POST /world/folders.
+
+  Runtime notes not modelled in the schema:
+
+    * GET /folder returns additional fields not present in this ref:
+      description, entityType, world (uuid), parent (`"-1"` or
+      folder uuid), isEditable, success. The ref schema is reused
+      for list, GET, PUT and PATCH responses to match the existing
+      WA spec convention.
+    * `folderId` uses `"-1"` (string) as the root-parent sentinel;
+      real parents use a UUID. On PUT responses `folderId` has been
+      observed serialised as either `"-1"` (string) or `-1` (integer);
+      the WA server is inconsistent across verbs. Modelled here as
+      nullable string; the generated client should tolerate either.
+    * `updateDate` is `null` on freshly-created folders and a date
+      object once modified. OpenAPI 3.0.3 `$ref` cannot cleanly
+      compose with `nullable`; the generated client should tolerate
+      either shape at runtime.
+properties:
+  id:
+    type: string
+    format: uuid
+    description: 'Folder id.'
+  title:
+    type: string
+    example: 'Test Folder 1'
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  entityClass:
+    type: string
+    enum: [ Folder ]
+  icon:
+    type: string
+    nullable: true
+    description: |
+      Icon class. Unlike most WA entity refs (which enumerate a single
+      Font Awesome class), folders have been observed to return `null`
+      for `icon`. Left as a nullable free-form string until more shapes
+      are observed.
+  url:
+    type: string
+    nullable: true
+  subscribergroups:
+    type: array
+    items:
+      $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
+    example: []
+  folderId:
+    type: string
+    nullable: true
+    description: |
+      Parent folder id. `"-1"` for the world root; a folder UUID for a
+      nested folder. See schema description above for known runtime
+      inconsistencies (integer vs. string sentinel).
+  tags:
+    type: string
+    nullable: true
+    example: 'tag,tag2'
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'

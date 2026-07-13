@@ -1,0 +1,27 @@
+description: |
+  The request body was syntactically valid but semantically rejected
+  (invalid enum value, out-of-range number, referential integrity
+  violation).
+
+  Live-probe caveat (observed 2026-07-03): World Anvil silently
+  coerces invalid input rather than rejecting it. Invalid enum values
+  fall back to defaults, out-of-range numbers are clamped or ignored,
+  and the request completes with `200 {success: true, entities: []}`.
+  No live probe surfaced a 422 in Batch 2 discovery. This schema
+  reflects the intent expressed by every operation's response
+  manifest; downstream clients should handle 422 gracefully but not
+  depend on receiving it.
+content:
+  application/json:
+    schema:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: validation_failed

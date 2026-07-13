@@ -1,0 +1,15 @@
+description: |
+  The HTTP verb is not supported for this endpoint (e.g. DELETE on a
+  read-only route such as `/identity` or `/rpgsystem`).
+
+  Runtime bug (observed 2026-07-03): World Anvil returns a `text/html`
+  branded 404 page for 405 responses instead of the documented JSON
+  error envelope. The `text/html` content type below reflects the
+  observed behavior; strict JSON-only clients will fail to
+  deserialize this content. Callers should handle 405 by status code
+  and ignore the body.
+content:
+  text/html:
+    schema:
+      type: string
+      description: HTML content. Not part of the intended API contract.
