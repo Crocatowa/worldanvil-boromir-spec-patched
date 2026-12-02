@@ -1,0 +1,83 @@
+{
+ "id": "bde9b1c6-3ca5-47bd-a7c0-b473f4745e4c",
+ "title": "ZZ API probe delete me",
+ "slug": "zz-api-probe-delete-me-chronicle",
+ "state": "private",
+ "isWip": null,
+ "isDraft": null,
+ "entityClass": "Chronicle",
+ "icon": "fa-solid fa-hourglass",
+ "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/chronicle/zz-api-probe-delete-me-chronicle",
+ "subscribergroups": [],
+ "folderId": "-1",
+ "tags": null,
+ "updateDate": {
+  "date": "2026-11-28 06:54:42.000000",
+  "timezone_type": 3,
+  "timezone": "Europe/London"
+ },
+ "description": null,
+ "creationDate": {
+  "date": "2026-11-28 06:54:42.000000",
+  "timezone_type": 3,
+  "timezone": "Europe/London"
+ },
+ "author": {
+  "id": "00000000-0000-4000-8000-00000000u5e7",
+  "title": "<user>",
+  "slug": null,
+  "state": null,
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "User",
+  "icon": "fa-solid fa-user",
+  "url": "https://www.worldanvil.com/~<user>",
+  "subscribergroups": [],
+  "folderId": null,
+  "tags": null,
+  "updateDate": null
+ },
+ "world": {
+  "id": "4edf2cd2-6359-45a3-a2d3-5ccc2224be72",
+  "title": "Tabula Rasa",
+  "slug": "tabulas-rasa-dvader",
+  "state": "public",
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "World",
+  "icon": "fa-solid fa-globe-stand",
+  "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader",
+  "subscribergroups": [
+   {
+    "id": "f2faa6c7-a3a0-415e-b802-b358bc46c065",
+    "title": "Adventurers of Tabulas Rasa Party",
+    "slug": null,
+    "state": null,
+    "entityClass": "SubscriberGroup",
+    "icon": null,
+    "url": null,
+    "subscribergroups": []
+   },
+   {
+    "id": "3a303a60-4a1f-4cf6-b9e4-f80c8cbe965c",
+    "title": "Tabulas Rasa Campaign Players",
+    "slug": null,
+    "state": null,
+    "entityClass": "SubscriberGroup",
+    "icon": null,
+    "url": null,
+    "subscribergroups": []
+   }
+  ],
+  "folderId": "-1",
+  "tags": "isekai,comedy,high fantasy,anime",
+  "updateDate": {
+   "date": "2026-11-28 06:50:39.000000",
+   "timezone_type": 3,
+   "timezone": "Europe/London"
+  }
+ },
+ "almanac": null,
+ "isEditable": true,
+ "success": true
+}

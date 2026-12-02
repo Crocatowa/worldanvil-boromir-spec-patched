@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/chronicle.schema.json",
+  "title": "World Anvil Chronicle (Boromir record + Chronos content, unofficial)",
+  "description": "Reverse-engineered 2026-11-28. The root schema is a portable chronicle bundle: the Boromir record plus the Chronos documents (timelines, events, maps, markers, images, calendar) as the Chronos editor loads them. Field names come from observed responses and the Chronos client bundle's form defaults; see chronicle.openapi.yml. Dates in Chronos are strings in the chronicle calendar's own units (fromDate \"0\" by default), not ISO dates. Ids are 24-hex Mongo ObjectIds; waID is the matching World Anvil uuid.",
+  "type": "object",
+  "properties": {
+    "record": {"$ref": "#/$defs/BoromirChronicle"},
+    "chronicle": {"$ref": "#/$defs/ChronosChronicle"},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/ChronosEvent"}},
+    "maps": {"type": "array", "items": {"$ref": "#/$defs/ChronosMap"}},
+    "markers": {"type": "array", "items": {"$ref": "#/$defs/ChronosMarker"}},
+    "images": {"type": "array", "items": {"$ref": "#/$defs/ChronosImage"}}
+  },
+  "$defs": {
+    "mongoId": {"type": "string", "pattern": "^[0-9a-f]{24}$"},
+    "uuid": {"type": "string", "pattern": "^[0-9a-fA-F-]{36}$"},
+    "uuidOrEmpty": {"type": "string", "pattern": "^([0-9a-fA-F-]{36})?$"},
+    "ref": {"description": "A Chronos reference: the _id string, or the populated document", "oneOf": [{"$ref": "#/$defs/mongoId"}, {"type": "object", "required": ["_id"]}, {"type": "null"}, {"const": ""}]},
+    "waDate": {
+      "type": ["object", "null"],
+      "properties": {"date": {"type": "string"}, "timezone_type": {"type": "integer"}, "timezone": {"type": "string"}}
+    },
+    "mongoMeta": {
+      "type": "object",
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "id": {"$ref": "#/$defs/mongoId", "description": "Virtual copy of _id on some collections"},
+        "__v": {"type": "integer"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "subGroup": {
+      "type": "object",
+      "description": "A subscriber group as Chronos stores it",
+      "properties": {"_id": {"type": "string"}, "waID": {"$ref": "#/$defs/uuid"}, "name": {"type": "string"}}
+    },
+
+    "BoromirChronicle": {
+      "type": "object",
+      "description": "GET chronicle?id=&granularity=N (observed). No content at any granularity.",
+      "required": ["id", "title", "entityClass"],
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "title": {"type": "string"},
+        "slug": {"type": ["string", "null"]},
+        "state": {"enum": ["public", "private"]},
+        "isWip": {"type": ["boolean", "null"]},
+        "isDraft": {"type": ["boolean", "null"]},
+        "entityClass": {"const": "Chronicle"},
+        "icon": {"type": "string"},
+        "url": {"type": ["string", "null"]},
+        "subscribergroups": {"type": "array"},
+        "folderId": {"type": ["string", "integer"]},
+        "tags": {"type": ["string", "null"]},
+        "updateDate": {"$ref": "#/$defs/waDate"},
+        "creationDate": {"$ref": "#/$defs/waDate"},
+        "description": {"type": ["string", "null"]},
+        "almanac": {},
+        "author": {"type": "object"},
+        "world": {"type": "object"},
+        "isEditable": {"type": "boolean"},
+        "success": {"type": "boolean"}
+      }
+    },
+
+    "ChronosOptions": {
+      "type": "object",
+      "properties": {
+        "autoOpenSidebar": {"type": "boolean", "default": true},
+        "enableChronicleSidebar": {"type": "boolean", "default": true},
+        "sendViewersToWorld": {"type": "boolean", "default": true},
+        "sendAuthorsToDashboard": {"type": "boolean", "default": true},
+        "customClass": {"type": "string", "default": "", "description": "Spaces become underscores"},
+        "condenseTimelanes": {"type": "boolean", "default": false},
+        "maxLanes": {"type": ["integer", "null"]}
+      }
+    },
+    "ChronosWorld": {
+      "type": "object",
+      "description": "The world as Chronos mirrors it (observed). worldTime comes from the WA world's era names and current date.",
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "waID": {"$ref": "#/$defs/uuid"},
+        "name": {"type": "string"},
+        "slug": {"type": "string"},
+        "url": {"type": "string"},
+        "lastWAUpdate": {"type": "integer", "description": "Unix seconds"},
+        "worldTime": {
+          "type": "object",
+          "properties": {
+            "beforeZeroName": {"type": "string"},
+            "beforeZeroAbbr": {"type": "string"},
+            "afterZeroName": {"type": "string"},
+            "afterZeroAbbr": {"type": "string"},
+            "currentDate": {"type": "object", "properties": {"year": {"type": "integer"}, "month": {"type": "integer"}, "day": {"type": "integer"}}}
+          }
+        },
+        "owner": {"$ref": "#/$defs/ChronosAuthor"},
+        "authors": {"type": "array", "items": {"$ref": "#/$defs/ChronosAuthor"}},
+        "__v": {"type": "integer"}
+      }
+    },
+    "ChronosAuthor": {
+      "type": "object",
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "waID": {"type": "string"},
+        "name": {"type": "string"},
+        "owner": {"type": "boolean"},
+        "permissions": {"type": "array", "items": {"type": "string"}},
+        "display_order": {"type": "integer"}
+      }
+    },
+    "ChronosChronicle": {
+      "type": "object",
+      "description": "GET /chronicle/{waID} (observed on a fresh chronicle). Once set up it also carries timelines, mapMarkers, markerTemplates, articles and the default calendar/map/cover.",
+      "required": ["_id", "waID", "title"],
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "waID": {"$ref": "#/$defs/uuid"},
+        "title": {"type": "string"},
+        "slug": {"type": "string"},
+        "description": {"type": ["string", "null"]},
+        "private": {"type": "boolean"},
+        "subGroups": {"type": "array", "items": {"$ref": "#/$defs/subGroup"}},
+        "setupComplete": {"type": "boolean", "description": "false until the editor's setup wizard has run"},
+        "startDate": {"type": ["string", "null"], "description": "Where the timeline opens, in calendar units"},
+        "unitDisplayCount": {"type": ["integer", "null"], "description": "Units shown per timeline segment"},
+        "defaultUnit": {"enum": ["minute", "hour", "day", "month", "year", "decade", "century", "millenium", "myriad", "epoch", "aeon"], "default": "year"},
+        "defaultCalendar": {"oneOf": [{"$ref": "#/$defs/ChronosCalendar"}, {"$ref": "#/$defs/mongoId"}, {"type": "null"}]},
+        "defaultMap": {"$ref": "#/$defs/ref"},
+        "defaultCover": {"$ref": "#/$defs/ref"},
+        "options": {"$ref": "#/$defs/ChronosOptions"},
+        "world": {"$ref": "#/$defs/ChronosWorld"},
+        "timelines": {"type": "array", "items": {"$ref": "#/$defs/ChronosTimeline"}},
+        "mapMarkers": {"type": "array", "items": {"$ref": "#/$defs/ChronosMarker"}},
+        "markerTemplates": {"type": "array", "items": {"$ref": "#/$defs/ChronosMarkerTemplate"}},
+        "articles": {"type": "array", "items": {"$ref": "#/$defs/LinkedArticle"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/ChronosEvent"}},
+        "isEditor": {"type": "boolean"},
+        "__v": {"type": "integer"}
+      }
+    },
+    "ChronosChronicleUpdate": {
+      "type": "object",
+      "description": "PATCH /chronicle/{_id} body, from the settings form and the setup wizard (bundle)",
+      "properties": {
+        "title": {"type": "string"},
+        "description": {"type": ["string", "null"]},
+        "private": {"type": "boolean"},
+        "subGroups": {"type": "array"},
+        "defaultCalendar": {"type": ["string", "object", "null"]},
+        "defaultMap": {"type": ["string", "null"]},
+        "defaultCover": {"type": ["string", "null"]},
+        "startDate": {"type": ["string", "null"]},
+        "defaultUnit": {"type": "string"},
+        "unitDisplayCount": {"type": ["integer", "string", "null"]},
+        "setupComplete": {"type": "boolean"},
+        "options": {"$ref": "#/$defs/ChronosOptions"}
+      },
+      "additionalProperties": false
+    },
+
+    "ChronosTimelineInput": {
+      "type": "object",
+      "description": "The timeline object inside POST /timeline/new (bundle). Every timeline has four lanes (0-3).",
+      "required": ["title"],
+      "properties": {
+        "title": {"type": "string", "default": "Default Timeline"},
+        "order": {"type": "integer", "default": 0},
+        "description": {"type": "string", "default": ""},
+        "private": {"type": "boolean"},
+        "active": {"type": "boolean", "default": true, "description": "false hides the timeline (the eye toggle)"}
+      }
+    },
+    "ChronosTimeline": {
+      "allOf": [{"$ref": "#/$defs/ChronosTimelineInput"}, {"$ref": "#/$defs/mongoMeta"}],
+      "properties": {"chronicle": {"$ref": "#/$defs/ref"}, "world": {"$ref": "#/$defs/ref"}, "waID": {"type": "string"}}
+    },
+
+    "LinkedArticle": {
+      "type": "object",
+      "description": "An article linked to an event or marker (bundle: built from the article picker)",
+      "properties": {
+        "waID": {"$ref": "#/$defs/uuidOrEmpty"},
+        "type": {"type": "string", "description": "The WA template, e.g. settlement, person"},
+        "subtype": {"type": "string"},
+        "link": {"type": "string", "description": "Article URL"},
+        "cover": {"type": "string"},
+        "title": {"type": "string"},
+        "excerpt": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "ChronosEventInput": {
+      "type": "object",
+      "description": "POST /event/new and PUT /event/{_id} body (bundle: the event form's defaults). Title, description and fromDate are required in the UI.",
+      "required": ["title", "description", "fromDate", "timeline", "chronicle"],
+      "properties": {
+        "title": {"type": "string"},
+        "description": {"type": "string", "description": "Long description (rich text/HTML)"},
+        "excerpt": {"type": "string"},
+        "category": {"type": "string", "description": "An event type _id (GET /event/types); sets the summary-card icon"},
+        "significance": {"type": ["string", "integer", "null"], "description": "Sets the pin shape on the timeline"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "cover": {"description": "Form value {new: [File], existing: _id}; stored as an image _id", "oneOf": [{"type": "object", "properties": {"new": {"type": "array"}, "existing": {"type": "string"}}}, {"$ref": "#/$defs/ref"}]},
+        "fromDate": {"type": "string", "description": "Start, in the chronicle calendar's units; \"0\" by default"},
+        "toDate": {"type": ["string", "null"], "description": "End; empty or null for a point event"},
+        "timeline": {"$ref": "#/$defs/ref"},
+        "lane": {"type": "integer", "minimum": 0, "maximum": 3, "default": 0},
+        "chronicle": {"$ref": "#/$defs/ref"},
+        "world": {"$ref": "#/$defs/ref"},
+        "marker": {"$ref": "#/$defs/ref", "description": "A ChronosMarker _id; clicking the event flies to it (and switches map if needed)"},
+        "private": {"type": "boolean", "default": false},
+        "subGroups": {"type": "array"},
+        "color": {"type": "string", "description": "Timeline display colour (CSS)"},
+        "icon": {"type": "string", "description": "FontAwesome or RPG-Awesome class replacing the pin"},
+        "waID": {"type": "string"},
+        "linkedArticles": {"type": "array", "items": {"$ref": "#/$defs/LinkedArticle"}}
+      }
+    },
+    "ChronosEvent": {"allOf": [{"$ref": "#/$defs/ChronosEventInput"}, {"$ref": "#/$defs/mongoMeta"}]},
+    "ChronosEventType": {
+      "type": "object",
+      "description": "GET /event/types item (observed)",
+      "required": ["_id", "name"],
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "id": {"$ref": "#/$defs/mongoId"},
+        "waID": {"$ref": "#/$defs/uuid"},
+        "name": {"type": "string", "examples": ["Military action", "Life, Milestone"]},
+        "icon": {"type": "string", "examples": ["ra ra-3x ra-crossed-swords"]},
+        "color": {"type": ["string", "null"]},
+        "__v": {"type": "integer"}
+      }
+    },
+
+    "ChronosMapOptions": {
+      "type": "object",
+      "properties": {
+        "zoomMin": {"type": "number", "default": -3},
+        "zoomMax": {"type": "number", "default": 3, "description": "Also the zoom used when an event flies to a marker"},
+        "zoomDefault": {"type": "number", "default": 0},
+        "coordX": {"type": "number", "default": 0},
+        "coordY": {"type": "number", "default": 0},
+        "showAttribution": {"type": "boolean", "default": true},
+        "showZoom": {"type": "boolean", "default": true},
+        "customClass": {"type": "string", "default": ""}
+      }
+    },
+    "ChronosMapInput": {
+      "type": "object",
+      "description": "POST /map/ and PUT /map/{_id} body (bundle). The image must be uploaded into the chronicle first (POST /image/upload, imageType map); WA gallery images cannot be used.",
+      "required": ["title", "image"],
+      "properties": {
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "attribution": {"type": "string"},
+        "attributionLink": {"type": "string"},
+        "image": {"$ref": "#/$defs/ref"},
+        "options": {"$ref": "#/$defs/ChronosMapOptions"},
+        "chronicle": {"$ref": "#/$defs/ref"},
+        "world": {"$ref": "#/$defs/ref"}
+      }
+    },
+    "ChronosMap": {"allOf": [{"$ref": "#/$defs/ChronosMapInput"}, {"$ref": "#/$defs/mongoMeta"}]},
+
+    "ChronosMarkerOptions": {
+      "type": "object",
+      "properties": {
+        "rise": {"type": "boolean", "default": false},
+        "riseOffset": {"type": "number", "default": 0},
+        "opacity": {"type": "number", "default": 1},
+        "zIndex": {"type": ["string", "number"], "default": ""},
+        "color": {"type": "string", "default": ""},
+        "textColor": {"type": "string", "default": ""},
+        "size": {"type": ["string", "number"], "default": ""},
+        "customClass": {"type": "string", "default": ""},
+        "showTitlePopup": {"type": "boolean", "default": true}
+      }
+    },
+    "ChronosMarkerInput": {
+      "type": "object",
+      "description": "POST /markers and PUT /markers/{_id} body (bundle: the marker form's defaults). coords are Leaflet CRS.Simple: x = lng, y = lat, z = zoom.",
+      "required": ["title", "coords", "parentMap", "chronicle"],
+      "properties": {
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "markerType": {"type": "string", "default": "location"},
+        "simpleMarker": {"type": "boolean", "default": true},
+        "iconImg": {"type": "string", "default": "default", "description": "A marker type identifier (GET /markers/types) or default"},
+        "icon": {"type": "string", "description": "FontAwesome/RPG-Awesome class for the location picker and pin"},
+        "coords": {
+          "type": "object",
+          "required": ["x", "y"],
+          "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}}
+        },
+        "parentMap": {"$ref": "#/$defs/ref", "description": "The ChronosMap this marker sits on"},
+        "chronicle": {"$ref": "#/$defs/ref"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "private": {"type": "boolean", "default": false},
+        "subGroups": {"type": "array"},
+        "options": {"$ref": "#/$defs/ChronosMarkerOptions"},
+        "waID": {"type": "string"},
+        "linkedArticles": {"type": "array", "items": {"$ref": "#/$defs/LinkedArticle"}},
+        "template": {"type": "string", "description": "A ChronosMarkerTemplate _id, or empty"},
+        "templateOverrides": {"type": "object", "description": "Per-marker overrides of the template (e.g. pinImg {width, height}, default 40 x 40)"}
+      }
+    },
+    "ChronosMarker": {"allOf": [{"$ref": "#/$defs/ChronosMarkerInput"}, {"$ref": "#/$defs/mongoMeta"}]},
+    "ChronosMarkerTemplate": {
+      "type": "object",
+      "description": "A reusable marker style, per world (bundle; shape mirrors ChronosMarkerInput's style fields)",
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "name": {"type": "string"},
+        "pinImg": {"type": "object", "properties": {"width": {"type": "number"}, "height": {"type": "number"}}},
+        "options": {"$ref": "#/$defs/ChronosMarkerOptions"}
+      }
+    },
+    "ChronosMarkerType": {
+      "type": "object",
+      "description": "GET /markers/types item (observed): the built-in pin images",
+      "required": ["_id", "identifier"],
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "id": {"$ref": "#/$defs/mongoId"},
+        "waID": {"$ref": "#/$defs/uuid"},
+        "identifier": {"type": "string", "examples": ["flat_black_alchemist"]},
+        "name": {"type": "string"},
+        "path": {"type": "string", "examples": ["images/markers/flat_black_alchemist.png"]},
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "createdAt": {"type": "string"},
+        "updatedAt": {"type": "string"},
+        "__v": {"type": "integer"}
+      }
+    },
+    "ChronosImage": {
+      "type": "object",
+      "description": "An image uploaded into the chronicle (bundle). imageType filters the pickers.",
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "name": {"type": "string"},
+        "imageType": {"enum": ["map", "cover", "image"]},
+        "url": {"type": "string"},
+        "world": {"type": "string"},
+        "chronicle": {"type": "string"},
+        "waUser": {"type": "string"}
+      }
+    },
+
+    "ChronosMonth": {
+      "type": "object",
+      "required": ["name", "days"],
+      "properties": {
+        "name": {"type": "string"},
+        "days": {"type": "integer", "minimum": 1},
+        "leapDays": {"type": "integer", "minimum": 0, "default": 0},
+        "leapPeriod": {"type": "integer", "minimum": 0, "default": 0, "description": "Years between leap days; 0 = never. Leap when year % leapPeriod == 0"}
+      }
+    },
+    "ChronosTimeUnit": {
+      "type": "object",
+      "required": ["name", "plural"],
+      "properties": {
+        "name": {"type": "string"},
+        "plural": {"type": "string"},
+        "duration": {"type": "string", "description": "Length in seconds, as a string (month has none: it comes from months[])"},
+        "enabled": {"type": "boolean"}
+      }
+    },
+    "ChronosCalendar": {
+      "type": "object",
+      "description": "A chronicle calendar (bundle: the built-in Gregorian default). Edited in the Calendar Manager (Months and Time tabs) and saved with PUT /calendar/{_id}. Era names are not here: they come from the world (ChronosWorld.worldTime).",
+      "required": ["name", "months", "time"],
+      "properties": {
+        "_id": {"$ref": "#/$defs/mongoId"},
+        "name": {"type": "string"},
+        "dateMask": {"type": "string", "default": "$DD$ $MMMM$ $YYYY$"},
+        "months": {"type": "array", "items": {"$ref": "#/$defs/ChronosMonth"}, "minItems": 1},
+        "time": {
+          "type": "object",
+          "properties": {
+            "minute": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "hour": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "day": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "month": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "year": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "decade": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "century": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "millenium": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "myriad": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "epoch": {"$ref": "#/$defs/ChronosTimeUnit"},
+            "aeon": {"$ref": "#/$defs/ChronosTimeUnit"}
+          }
+        },
+        "days": {
+          "type": "object",
+          "properties": {
+            "showWeekDays": {"type": "boolean"},
+            "weekLength": {"type": "integer"},
+            "weekdays": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "abbr": {"type": "string"}, "order": {"type": "integer"}, "weekend": {"type": "boolean"}}}},
+            "globalHolidays": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "day": {"type": "integer"}, "month": {"type": "integer", "description": "0-based"}}}}
+          }
+        }
+      }
+    }
+  }
+}

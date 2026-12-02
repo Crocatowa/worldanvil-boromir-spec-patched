@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/campaign.schema.json",
+  "title": "World Anvil Campaign (Boromir, unofficial)",
+  "description": "GET campaign?id=&granularity=N (unlisted Boromir entity, reverse-engineered read-only 2026-11-28). Companion: campaign.openapi.yml.",
+  "$ref": "#/$defs/Campaign",
+  "$defs": {
+    "waDate": {
+      "type": ["object", "null"],
+      "properties": {"date": {"type": "string"}, "timezone_type": {"type": "integer"}, "timezone": {"type": "string"}}
+    },
+    "entityRef": {
+      "type": "object",
+      "required": ["id", "entityClass"],
+      "properties": {
+        "id": {"type": ["string", "integer"]},
+        "title": {"type": "string"},
+        "slug": {"type": ["string", "null"]},
+        "state": {"type": ["string", "null"]},
+        "entityClass": {"type": "string"},
+        "icon": {"type": ["string", "null"]},
+        "url": {"type": ["string", "null"]}
+      }
+    },
+    "CampaignRef": {
+      "type": "object",
+      "required": ["id", "title", "entityClass"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "title": {"type": "string"},
+        "slug": {"type": ["string", "null"], "description": "A random 30-character token, not a title slug (observed)"},
+        "state": {"enum": ["public", "private"]},
+        "isWip": {"type": ["boolean", "null"]},
+        "isDraft": {"type": ["boolean", "null"]},
+        "entityClass": {"const": "Campaign"},
+        "icon": {"type": ["string", "null"]},
+        "url": {"type": ["string", "null"], "description": "https://www.worldanvil.com/epic/<slug>"},
+        "subscribergroups": {"type": "array"},
+        "folderId": {"type": ["string", "integer"]},
+        "tags": {"type": ["string", "null"]},
+        "updateDate": {"$ref": "#/$defs/waDate"}
+      }
+    },
+    "Party": {
+      "type": "object",
+      "description": "A party inside a campaign (granularity 2+). No endpoint of its own.",
+      "required": ["id", "entityClass"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "title": {"type": "string"},
+        "entityClass": {"const": "Party"},
+        "url": {"type": "string", "description": "https://www.worldanvil.com/heroes/campaign/party/<id>"},
+        "subscribergroups": {"description": "Quirk: one SubscriberGroup object here, not an array (observed). It is the party's own subscriber group.", "oneOf": [{"$ref": "#/$defs/entityRef"}, {"type": "array"}]}
+      }
+    },
+    "Campaign": {
+      "allOf": [{"$ref": "#/$defs/CampaignRef"}],
+      "properties": {
+        "excerpt": {"type": ["string", "null"]},
+        "description": {"type": ["string", "null"]},
+        "displayDate": {"type": ["string", "null"]},
+        "systemMeta": {},
+        "theme": {"type": ["string", "null"]},
+        "groupstate": {"type": ["string", "null"]},
+        "startdate": {"type": ["string", "null"]},
+        "enddate": {"type": ["string", "null"]},
+        "twitch": {"type": ["string", "null"]},
+        "roll20url": {"type": ["string", "null"]},
+        "foundryvtturl": {"type": ["string", "null"]},
+        "powervtturl": {"type": ["string", "null"]},
+        "discord": {"type": ["string", "null"]},
+        "displayCss": {"type": ["string", "null"]},
+        "creationDate": {"$ref": "#/$defs/waDate"},
+        "position": {"type": ["integer", "null"]},
+        "views": {"type": ["integer", "null"]},
+        "isActive": {"type": ["integer", "boolean"], "description": "1/0 (observed as 1)"},
+        "isVisible": {"type": ["integer", "boolean"]},
+        "isStored": {"type": "boolean"},
+        "accessCode": {"type": "string", "description": "The player join code. Treat as a secret: never publish or commit it."},
+        "cover": {"$ref": "#/$defs/entityRef", "description": "Image ref (granularity 2+)"},
+        "coverSource": {"type": ["string", "null"], "examples": ["World"]},
+        "parties": {"type": "array", "items": {"$ref": "#/$defs/Party"}},
+        "master": {"$ref": "#/$defs/entityRef", "description": "User ref: the GM"},
+        "storytellers": {"type": "array", "items": {"$ref": "#/$defs/entityRef"}},
+        "world": {"$ref": "#/$defs/entityRef"},
+        "system": {"$ref": "#/$defs/entityRef", "description": "RPGSRD ref, e.g. id 1 Dungeons & Dragons 5e (POST rpgsystems lists 835)"},
+        "almanac": {},
+        "articles": {"type": "array", "items": {"$ref": "#/$defs/entityRef"}, "description": "Campaign-linked articles (present on the 5E campaign only)"},
+        "isEditable": {"type": "boolean"},
+        "success": {"type": "boolean"}
+      }
+    }
+  }
+}

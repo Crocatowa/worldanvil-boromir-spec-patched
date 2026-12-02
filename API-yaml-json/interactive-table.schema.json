@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/interactive-table.schema.json",
+  "title": "World Anvil Interactive Table (Boromir, unofficial)",
+  "description": "A World Anvil Interactive Table as returned by GET interactive_table?id=...&granularity=2 (undocumented endpoint, reverse-engineered 2026-11-27). The `payload` string decodes to #/$defs/payload. Companion: interactive-table.openapi.yml.",
+  "type": "object",
+  "required": ["id", "title", "entityClass", "payload"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid", "description": "The [itable:ID] embed id"},
+    "title": {"type": "string"},
+    "slug": {"type": ["string", "null"]},
+    "state": {"enum": ["public", "private"]},
+    "isWip": {"type": ["boolean", "null"]},
+    "isDraft": {"type": ["boolean", "null"]},
+    "entityClass": {"const": "Inttable"},
+    "icon": {"type": "string"},
+    "url": {"type": ["string", "null"]},
+    "subscribergroups": {"type": "array", "items": {"$ref": "#/$defs/entityRef"}},
+    "folderId": {"type": ["string", "integer"], "description": "uuid string; -1 (integer) on a fresh PUT response"},
+    "tags": {"type": ["string", "null"]},
+    "description": {"type": ["string", "null"], "description": "BBCode shown above the table when options.showDescription is true"},
+    "payload": {"type": "string", "contentMediaType": "application/json", "contentSchema": {"$ref": "#/$defs/payload"}},
+    "updateDate": {"$ref": "#/$defs/waDate"},
+    "creationDate": {"$ref": "#/$defs/waDate"},
+    "author": {"$ref": "#/$defs/entityRef"},
+    "world": {"$ref": "#/$defs/entityRef"},
+    "isEditable": {"type": "boolean"},
+    "success": {"type": "boolean"}
+  },
+  "$defs": {
+    "waDate": {
+      "type": ["object", "null"],
+      "properties": {
+        "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{6}$"},
+        "timezone_type": {"type": "integer"},
+        "timezone": {"type": "string"}
+      }
+    },
+    "entityRef": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "slug": {"type": ["string", "null"]},
+        "entityClass": {"type": "string"},
+        "url": {"type": ["string", "null"]}
+      }
+    },
+    "payload": {
+      "type": "object",
+      "required": ["options", "columns", "rows"],
+      "properties": {
+        "options": {
+          "type": "object",
+          "properties": {
+            "showTitle": {"type": "boolean"},
+            "rollable": {"type": "boolean", "description": "Shows the Roll button"},
+            "search": {"type": "boolean"},
+            "maxSize": {"type": "integer", "description": "0 = no limit (observed)"},
+            "showHeaderRow": {"type": "boolean"},
+            "affixHeaderRow": {"type": "boolean"},
+            "showDescription": {"type": "boolean"}
+          }
+        },
+        "columns": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/column"}},
+        "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["_id", "title", "accessor", "type"],
+      "properties": {
+        "_id": {"type": "string", "description": "Same value as accessor (e.g. thales_column_zhg4qwahx)"},
+        "accessor": {"type": "string", "description": "The key rows use for this column's cell"},
+        "header": {"type": "boolean"},
+        "title": {"type": "string"},
+        "width": {"type": "integer"},
+        "order": {"type": "integer", "description": "Observed 1 on every column; array order sets display order"},
+        "type": {"enum": ["text", "roll"]},
+        "sort": {"type": "boolean"},
+        "sortDir": {"enum": ["asc", "desc"]},
+        "hidden": {"type": "boolean"}
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["_id"],
+      "properties": {
+        "_id": {"type": "string", "description": "e.g. thales_row_ugr9qiujm"},
+        "_order": {"type": "integer", "description": "Optional; array order is the row order"}
+      },
+      "additionalProperties": {
+        "description": "One cell per column accessor: a string (text column) or a rollRange (roll column)",
+        "oneOf": [{"type": "string"}, {"$ref": "#/$defs/rollRange"}]
+      }
+    },
+    "rollRange": {
+      "type": "object",
+      "required": ["min"],
+      "properties": {
+        "min": {"type": "integer"},
+        "max": {"type": ["integer", "null"], "description": "null for a single result"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

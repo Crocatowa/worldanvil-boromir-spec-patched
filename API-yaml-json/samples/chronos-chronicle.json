@@ -1,0 +1,64 @@
+{
+ "options": {
+  "autoOpenSidebar": true,
+  "enableChronicleSidebar": true,
+  "sendViewersToWorld": true,
+  "sendAuthorsToDashboard": true,
+  "customClass": "",
+  "condenseTimelanes": false,
+  "maxLanes": null
+ },
+ "description": null,
+ "private": true,
+ "slug": "zz-api-probe-delete-me-chronicle",
+ "subGroups": [],
+ "setupComplete": false,
+ "startDate": null,
+ "unitDisplayCount": null,
+ "defaultUnit": "year",
+ "_id": "6b0a7abfbca6cd0008d1dbb4",
+ "title": "ZZ API probe delete me",
+ "waID": "bde9b1c6-3ca5-47bd-a7c0-b473f4745e4c",
+ "world": {
+  "worldTime": {
+   "beforeZeroName": "Before the Crown Reckoning",
+   "beforeZeroAbbr": "BCR",
+   "afterZeroName": "Crown Reckoning",
+   "afterZeroAbbr": "CR",
+   "currentDate": {
+    "year": 1512,
+    "month": 0,
+    "day": 0
+   }
+  },
+  "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader",
+  "slug": "tabulas-rasa-dvader",
+  "lastWAUpdate": 1795848895,
+  "_id": "6b0a7abfbca6cd0008d1dbaf",
+  "authors": [
+   {
+    "name": "<user>",
+    "owner": true,
+    "permissions": [],
+    "display_order": 4,
+    "_id": "6b0a7abfbca6cd0008d1dbb2",
+    "waID": "00000000-0000-4000-8000-00000000u5e7"
+   }
+  ],
+  "waID": "4edf2cd2-6359-45a3-a2d3-5ccc2224be72",
+  "name": "Tabula Rasa",
+  "owner": {
+   "name": "<user>",
+   "owner": true,
+   "permissions": [
+    "ROLE_USER"
+   ],
+   "display_order": 4,
+   "_id": "6b0a7abfbca6cd0008d1dbb0",
+   "waID": "00000000-0000-4000-8000-00000000u5e7"
+  },
+  "__v": 1
+ },
+ "__v": 0,
+ "isEditor": true
+}

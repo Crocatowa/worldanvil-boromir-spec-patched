@@ -1,0 +1,62 @@
+{
+ "characters": [
+  {
+   "id": "69929559-8519-4c7d-a3c9-b4f6675e9491",
+   "title": "Aurelia",
+   "firstname": null,
+   "lastname": null,
+   "honorific": null,
+   "nickname": null,
+   "middlename": null,
+   "dobDisplay": null,
+   "dob": null,
+   "dod": null,
+   "gender": null,
+   "parentBiological1": "",
+   "parentBiological2": "",
+   "parentAdopting1": "",
+   "parentAdopting2": "",
+   "portrait_id": "/images/placeholder-avatar.png",
+   "person_url": "/w/tabulas-rasa-dvader/a/aurelia-person"
+  },
+  {
+   "id": "9b92411b-0217-4141-b545-a4a8dc21c14c",
+   "title": "Durgan Stonefather",
+   "firstname": null,
+   "lastname": null,
+   "honorific": null,
+   "nickname": null,
+   "middlename": null,
+   "dobDisplay": null,
+   "dob": null,
+   "dod": null,
+   "gender": null,
+   "parentBiological1": "",
+   "parentBiological2": "",
+   "parentAdopting1": "",
+   "parentAdopting2": "",
+   "portrait_id": "/images/placeholder-avatar.png",
+   "person_url": "/w/tabulas-rasa-dvader/a/durgan-stonefather-person"
+  },
+  {
+   "id": "06f01c11-f7e7-4b73-b48c-d3b1521d9638",
+   "title": "Ingenia",
+   "firstname": null,
+   "lastname": null,
+   "honorific": null,
+   "nickname": null,
+   "middlename": null,
+   "dobDisplay": null,
+   "dob": null,
+   "dod": null,
+   "gender": null,
+   "parentBiological1": "",
+   "parentBiological2": "",
+   "parentAdopting1": "",
+   "parentAdopting2": "",
+   "portrait_id": "/images/placeholder-avatar.png",
+   "person_url": "/w/tabulas-rasa-dvader/a/ingenia-person"
+  }
+ ],
+ "relations": []
+}

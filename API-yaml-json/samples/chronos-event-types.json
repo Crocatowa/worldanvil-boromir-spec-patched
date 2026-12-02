@@ -1,0 +1,38 @@
+[
+ {
+  "waID": "00897f44-442e-4c2f-9eff-3e62255328bf",
+  "name": "Military action",
+  "icon": "ra ra-3x ra-crossed-swords",
+  "color": null,
+  "_id": "60c33ad8da4ce9958724f1cf",
+  "__v": 0,
+  "id": "60c33ad8da4ce9958724f1cf"
+ },
+ {
+  "waID": "045f0ccf-fbf5-4567-bb0e-615d8333c566",
+  "name": "Life, Milestone",
+  "icon": "ra ra-3x ra-wooden-sign",
+  "color": null,
+  "_id": "60c33ad8da4ce90e5a24f1d0",
+  "__v": 0,
+  "id": "60c33ad8da4ce90e5a24f1d0"
+ },
+ {
+  "waID": "0a36f564-1336-4e83-8aad-1dc2e2c8f8d0",
+  "name": "Revolution",
+  "icon": "ra ra-3x ra-bomb-explosion",
+  "color": null,
+  "_id": "60c33ad8da4ce95ff224f1d1",
+  "__v": 0,
+  "id": "60c33ad8da4ce95ff224f1d1"
+ },
+ {
+  "waID": "0fcb5cc2-8ccd-4643-a2db-26872f6adccc",
+  "name": "Miscellaneous",
+  "icon": "ra ra-3x ra-campfire",
+  "color": null,
+  "_id": "60c33ad8da4ce9997c24f1d2",
+  "__v": 0,
+  "id": "60c33ad8da4ce9997c24f1d2"
+ }
+]

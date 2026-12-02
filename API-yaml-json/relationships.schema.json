@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/relationships.schema.json",
+  "title": "World Anvil Diplomacy Web and Family Tree data (unofficial)",
+  "description": "The two website feeds that draw Diplomacy Webs (/api/world/ID/diplomacy.json) and Family Trees (/api/world/ID/relationships.json), and the person-article fields behind family trees. The organizations/characters shapes were observed 2026-11-28; the relation shapes come from the renderers (clotho.js, rhea.js) because both worlds have no relations yet. Companion: relationships.openapi.yml. Our own player-safe source for diplomacy is wa-world/diplomacy.json (tools/wa_diplomacy.py); #/$defs/OrgRelation is the record each of its entries becomes.",
+  "oneOf": [{"$ref": "#/$defs/DiplomacyFeed"}, {"$ref": "#/$defs/RelationshipsFeed"}],
+  "$defs": {
+    "uuid": {"type": "string", "pattern": "^[0-9a-fA-F-]{36}$"},
+    "uuidOrEmpty": {"type": ["string", "null"], "pattern": "^([0-9a-fA-F-]{36})?$"},
+
+    "FeedOrganization": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "title": {"type": "string"},
+        "founding": {"type": ["string", "null"]},
+        "dissolution": {"type": ["string", "null"]},
+        "flag_id": {"type": ["string", "null"], "description": "Image id of the organization's flag ('' when none)"},
+        "organization_url": {"type": "string"},
+        "tags": {"type": ["string", "null"], "description": "Comma-separated; [diplomacy:#TAG] filters on these"}
+      }
+    },
+    "OrgRelation": {
+      "type": "object",
+      "description": "One relationship_organization record, as clotho.js reads it. Each side has its own opinion score of the other.",
+      "required": ["organization1", "organization2"],
+      "properties": {
+        "id": {"type": "string"},
+        "organization1": {"$ref": "#/$defs/uuid"},
+        "organization2": {"$ref": "#/$defs/uuid"},
+        "party1score": {"type": ["number", "string", "null"], "description": "Organization 1's opinion of 2 (drives the edge colour)"},
+        "party2score": {"type": ["number", "string", "null"], "description": "Organization 2's opinion of 1"},
+        "diplomaticstatus": {"type": ["string", "null"], "description": "Free text shown on the edge, e.g. Alliance, War, Trade"},
+        "notes": {"type": ["string", "null"]},
+        "startYear": {"type": ["string", "integer", "null"], "description": "Seen in clotho.js; meaning inferred"},
+        "endYear": {"type": ["string", "integer", "null"], "description": "Seen in clotho.js; meaning inferred"},
+        "isHidden": {"type": ["boolean", "null"], "description": "Seen in clotho.js; meaning inferred"}
+      }
+    },
+    "DiplomacyFeed": {
+      "type": "object",
+      "required": ["organizations", "relations"],
+      "properties": {
+        "organizations": {"type": "array", "items": {"$ref": "#/$defs/FeedOrganization"}},
+        "relations": {"type": "array", "items": {"$ref": "#/$defs/OrgRelation"}}
+      }
+    },
+
+    "FeedCharacter": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"$ref": "#/$defs/uuid"},
+        "title": {"type": "string"},
+        "firstname": {"type": ["string", "null"]},
+        "lastname": {"type": ["string", "null"]},
+        "middlename": {"type": ["string", "null"]},
+        "honorific": {"type": ["string", "null"]},
+        "nickname": {"type": ["string", "null"]},
+        "dobDisplay": {"type": ["string", "null"]},
+        "dob": {"type": ["string", "null"]},
+        "dod": {"type": ["string", "null"]},
+        "gender": {"type": ["string", "null"]},
+        "parentBiological1": {"$ref": "#/$defs/uuidOrEmpty"},
+        "parentBiological2": {"$ref": "#/$defs/uuidOrEmpty"},
+        "parentAdopting1": {"$ref": "#/$defs/uuidOrEmpty"},
+        "parentAdopting2": {"$ref": "#/$defs/uuidOrEmpty"},
+        "portrait_id": {"type": ["string", "null"]},
+        "person_url": {"type": "string"}
+      }
+    },
+    "CharacterRelation": {
+      "type": "object",
+      "description": "A character-relationship record, as rhea.js reads it. Only subtype \"spouses\" changes the family tree; parents and children come from the parent fields.",
+      "required": ["character1", "character2"],
+      "properties": {
+        "id": {"type": "string"},
+        "character1": {"$ref": "#/$defs/uuid"},
+        "character2": {"$ref": "#/$defs/uuid"},
+        "type": {"type": ["string", "null"]},
+        "subtype": {"type": ["string", "null"], "examples": ["spouses"]}
+      }
+    },
+    "RelationshipsFeed": {
+      "type": "object",
+      "required": ["characters", "relations"],
+      "properties": {
+        "characters": {"type": "array", "items": {"$ref": "#/$defs/FeedCharacter"}},
+        "relations": {"type": "array", "items": {"$ref": "#/$defs/CharacterRelation"}}
+      }
+    },
+
+    "PersonFamilyFields": {
+      "type": "object",
+      "description": "The family-tree fields on a Person article (GET article?granularity=2, observed null on Aurelia). Each parent is an article ref; family is the house/family organization.",
+      "properties": {
+        "parentBiological1": {"type": ["object", "null"]},
+        "parentBiological2": {"type": ["object", "null"]},
+        "parentAdopting1": {"type": ["object", "null"]},
+        "parentAdopting2": {"type": ["object", "null"]},
+        "parentSurrogate": {"type": ["object", "null"]},
+        "family": {"type": ["object", "null"]},
+        "familyorganization": {"type": ["object", "null"]},
+        "relations": {"type": ["array", "object", "null"]}
+      }
+    }
+  }
+}

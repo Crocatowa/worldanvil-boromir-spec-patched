@@ -1,0 +1,157 @@
+# World Anvil advanced features and Studio object types: what each one is, where its data lives, and how to reach it.
+# Built 2026-11-28 from the account's feature permissions (Aboleth identity/permissions: every key below is enabled for
+# this Sage account except javascript and advanced_access_management), read-only Boromir probes, the website bundles,
+# and one private scratch chronicle (created and deleted). See README.md for method and caveats.
+#
+# boromir: routes on the public API (https://www.worldanvil.com/api/external/boromir/). "spec" = in the official spec;
+#   "unlisted" = works but is not in the spec. "read" = GET + list verified; "crud" = create/update/delete verified too.
+# other: where the content lives when Boromir has only the record (aboleth = website session API; chronos = chronicle
+#   service; web = server-rendered forms; worldjson = /api/world/<id>/*.json feeds). All reference only.
+# ours: the tool in this repo that builds or syncs it.
+features:
+  chronicle:
+    permission: chronicle
+    entityClass: Chronicle
+    embed: "[chronicle:ID]Title[/chronicle] (mention)"
+    boromir: {status: unlisted, verified: "create, read, list, delete", routes: ["GET|PUT|PATCH|DELETE chronicle", "POST world/chronicles"], note: "Record only. PATCH fields unverified"}
+    other: {chronos: "timelines (4 lanes), events, maps, markers, marker templates, images, calendar"}
+    schema: [chronicle.openapi.yml, chronicle.schema.json]
+    ours: tools/wa_chronicle_kit.py (settings/WA-CHRONICLES-KIT.html; built by hand)
+  era:
+    permission: era
+    note: >-
+      World eras (before/after-zero names, e.g. Before the Crown Reckoning / Crown Reckoning). Chronicles read them from the
+      world (Chronos world.worldTime). Boromir /era and timeline/eras answer 404 now; Aboleth timeline/eras (POST) returns
+      [] for our timelines.
+  timeline:
+    permission: timeline
+    entityClass: Timeline
+    embed: "[timeline:ID]Title[/timeline]"
+    boromir: {status: spec, verified: crud, routes: ["timeline", "world/timelines", "timeline/histories"]}
+    ours: tools/wa_export.py timeline, wa.py sync
+  history:
+    permission: history
+    entityClass: HistoricalEntry
+    embed: "[history:ID]"
+    boromir: {status: spec, verified: crud, routes: ["history", "world/histories", "timeline/histories"]}
+    other: {aboleth: "timeline/histories/all?id=TIMELINE (POST) returns full entries with lane, significance, recurrence fields"}
+  calendar:
+    permission: calendar
+    entityClass: Calendar
+    embed: "[calendar:ID]"
+    boromir: {status: unlisted (patched spec), verified: crud, routes: ["calendar", "world/calendars"]}
+    ours: tools/wa_calendar.py, tools/wa_calendar_schema.py
+  campaign:
+    permission: campaign
+    entityClass: Campaign
+    boromir: {status: unlisted, verified: read, routes: ["GET campaign", "POST world/campaigns", "POST user/campaigns"]}
+    other: {aboleth: "campaign/sessions, world/characters (POST lists)", web: "/heroes/campaign/{id}/dashboard"}
+    children: "Party refs inside the campaign (no endpoint of their own); Heroes (characters) via Aboleth only"
+    schema: [campaign.openapi.yml, campaign.schema.json]
+    caution: "accessCode is the player join code: treat it as a secret"
+  content_tree:
+    permission: content_tree
+    entityClass: Orgchart
+    boromir: {status: unlisted, verified: read, routes: ["GET orgchart", "POST world/orgcharts"], note: "Record only; nodes are web forms"}
+    other: {web: "/world/orgchart/{id}/edit, item/new, item/{id}/edit, edit-parent, add-by-tag?tag="}
+    schema: [content-tree.openapi.yml, content-tree.schema.json]
+    ours: tools/wa_trees.py (tags tree-<slug>; settings/WA-TREES-KIT.html)
+  diplomacy_web:
+    permission: diplomacy_web
+    embed: "[diplomacy:#TAG] or [diplomacy:ORG_ID]"
+    boromir: {status: none}
+    other: {worldjson: /api/world/{id}/diplomacy.json, aboleth: "organization/relationship_organizations (POST), relationship_organization"}
+    note: Drawn from organization articles plus org-to-org relationship records (two scores, a status, notes)
+    schema: [relationships.openapi.yml, relationships.schema.json]
+    ours: tools/wa_diplomacy.py (tags diplomacy-<web>; settings/WA-DIPLOMACY-KIT.html)
+  family_tree:
+    permission: family_tree
+    embed: "[familytree:PERSON_ID], [bloodline:PERSON_ID]"
+    boromir: {status: "none (the parent fields are ordinary Person article fields)"}
+    other: {worldjson: /api/world/{id}/relationships.json}
+    note: Parents from parentBiological1/2, parentAdopting1/2, parentSurrogate on each Person; spouses from character relations
+    schema: [relationships.openapi.yml, relationships.schema.json]
+  interactive_table:
+    permission: interactive_table
+    entityClass: Inttable
+    embed: "[itable:ID]"
+    boromir: {status: unlisted, verified: crud, routes: ["interactive_table", "world/interactive_tables"]}
+    schema: [interactive-table.openapi.yml, interactive-table.schema.json]
+    ours: tools/wa_itables.py, tools/itable_ids.py, tools/wa_tables.py
+  whiteboard:
+    permission: whiteboard
+    entityClass: Canvas
+    embed: "[whiteboard:ID]"
+    boromir: {status: spec, routes: ["canvas", "world/canvases"]}
+    note: None in either world yet
+  map:
+    permission: map
+    entityClass: Map
+    embed: "[map:ID] and [map:ID|x|y] for a marker"
+    boromir: {status: spec, verified: crud, routes: ["map", "layer", "markergroup", "marker", "world/maps"]}
+    ours: tools/wa_maps.py, tools/wa_map_push.py
+  secret:
+    permission: secret
+    entityClass: Secret
+    embed: "[secret:ID]"
+    boromir: {status: spec, verified: crud}
+  manuscript:
+    permission: manuscript
+    entityClass: Manuscript
+    embed: "[manuscript:ID]"
+    boromir: {status: spec, routes: ["manuscript and its versions, parts, beats, plots, stats, tags, labels, bookmarks"]}
+  statblocks:
+    permission: statblocks (custom_statblock)
+    entityClass: Block / BlockTemplate
+    embed: "[block:ID]"
+    boromir: {status: spec, verified: crud, routes: ["block", "blocktemplate", "blocktemplatepart", "user/blocktemplates", "world/blocks (only blocks outside uuid folders: 13 Torg, 33 5E of ~2,700-3,000)"]}
+    studio: Sheets (/studio/sheets)
+    ours: tools/wa_blocks.py, wa_block_layouts.py, wa_sheet.py, wa_trackers.py
+  random_generator:
+    permission: random_generator
+    entityClass: Generator / Template (router has no Boromir route)
+    embed: "[generator:SLUG|{params}|var], [router:SLUG|{map}|var], [template:SLUG], [genvar:var], [gendice:XdY+Z|var], [check:empty|var]..[/check], [gensetvar:{...}]"
+    boromir: {status: unlisted, verified: "route exists; lists empty", routes: ["GET generator", "POST user/generators", "GET template", "POST user/templates"]}
+    studio: Random Generators (/studio/generators: Generators, Routers, Templates tabs)
+    schema: [studio.openapi.yml, studio.schema.json]
+  custom_template:
+    permission: custom_template
+    entityClass: CustomArticleTemplate
+    boromir: {status: unlisted, verified: "route exists; list empty", routes: ["GET custom_article_template", "POST world/custom_article_templates"]}
+    studio: Article Templates (/studio/article/list)
+    schema: [studio.openapi.yml, studio.schema.json]
+  map_pins:
+    permission: map (custom_marker)
+    entityClass: MarkerType
+    boromir: {status: spec, routes: ["markertype", "POST markertypes"]}
+    studio: Map Pins (/studio/pins; form /world/pin/new)
+    schema: [studio.schema.json#/$defs/MapPinForm]
+  discussion_board:
+    permission: discussion_board
+    boromir: {status: unlisted, verified: "route exists; list empty", routes: ["GET board", "POST world/boards"]}
+    other: {web: "/world/board (list), /world/board/new"}
+    schema: [studio.schema.json#/$defs/BoardForm]
+  todo_list:
+    permission: productivity_tools.todo_list
+    boromir: {status: unlisted, verified: "route exists; list empty", routes: ["GET todo", "POST world/todos (body {offset})"]}
+  variable:
+    permission: variable
+    embed: "[var:NAME]"
+    boromir: {status: spec, verified: crud, routes: ["variablecollection", "variablecollection/variables", "world/variablecollections"]}
+    ours: tools/wa_variables.py
+  creator_notebook:
+    permission: creator_notebook
+    boromir: {status: spec, routes: ["user/notebooks", "notebook/notesections", "notesection/notes"]}
+  subscriber_groups:
+    permission: subscribers
+    entityClass: SubscriberGroup
+    boromir: {status: spec, verified: read}
+  folders:
+    entityClass: Folder
+    boromir: {status: unlisted (patched spec), routes: ["folder", "POST world/folders with entityType in the body"]}
+  dictionary:
+    note: "Language dictionaries (dictionary, dictionary_word). Aboleth only (dictionary/dictionary_words?id=)"
+  military_conflict_sides:
+    note: "Conflict sides on Military Conflict articles. Aboleth only (article/conflictsides, conflictside)"
+  rpg_systems:
+    boromir: {status: spec, routes: ["rpgsystem", "POST rpgsystems (835 systems)"]}
