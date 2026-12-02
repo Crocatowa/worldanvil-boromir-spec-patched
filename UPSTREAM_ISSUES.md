@@ -4,6 +4,47 @@ This document catalogs the issues in the upstream World Anvil (Boromir) OpenAPI 
 
 The intent is **descriptive**, not prescriptive: this is what the fork sees and what it does about it. World Anvil has separately acknowledged an ongoing API overhaul; individual items here may be resolved by that overhaul. Consult upstream directly for status.
 
+The catalog below is the July 2026 baseline. The December 2026 section states what a later live pass changed. Items not mentioned there were not re-tested.
+
+## December 2026 status
+
+Live checks against the same test world, through 2026-12-02. `redocly lint` on this revision reports 0 errors and 0 warnings. `openapi-generator validate` reports no validation issues.
+
+**No longer reproducing**
+
+- **P0.1.** `GET /image?id=7812044` and `POST /world/images` return 200. `PUT /image` creates a metadata record when `filename`, `state`, `isFeatured`, and `data` are sent. The earlier HTML 500 did not recur.
+- **P5.1.** The live keys are `character` and `galleries`. This fork uses those names. Image `7812044` is in gallery `220862` ("Test Gallery 1"). There is still no public `/gallery` route (`GET` and `OPTIONS` return HTML 404).
+- **P3.7.** The examples `redocly` flagged were corrected. The warning count is 0.
+
+**Already patched in this fork, upstream status unknown**
+
+- **P3.5.** `parts/schemas/limit.yml` in this fork types `limit` and `offset` as `integer`. List calls accepted integers.
+- **P1.7.** `chronicle.update.yml` in this fork is a real update body. A live PATCH stored `title`, `state`, and `description`. `folderId` returned 200 and persistence was not confirmed. `slug` returns HTML 500.
+- Granularity responses that overlap are `anyOf`, not `oneOf`. Manuscript operations declare the shared 400, 401, 403, 404, 405, and 422 responses.
+
+**Routes added after a live check**
+
+Board, board post, campaign, interactive table, org chart, generator, router, template, custom article template, and user-level notebook, generator, router, and template lists. Chronicle read and update shapes were rewritten from captures. `PUT /history` requires `title`, `year`, and `world: {id}`. `GET /variable` has a read schema. Manuscript child reads have schemas.
+
+**Still open**
+
+- **P4.4.** No public era route. A timeline read at granularity 2 and 3 returns era references only. `PATCH /timeline` with `eras` returns HTML 500. `PUT /timeline` accepts an `eras` array and then reads `eras` back as null.
+- `POST /world/blocks` and `POST /map/markers` return JSON 403 `access_denied` for this account. The routes exist.
+- `POST /blocktemplate/blocktemplateparts` returns 422 with a Doctrine error (`no field named name` on the Block entity).
+- `POST /markertypes` did not return a world-scoped marker type created in the test world. A full scan of 616 entities had `world: null` on every row.
+- `PUT`, `PATCH`, and `DELETE` on `/rpgsystem` are unverified. A nil id returns HTML 500. The shared catalog entry was not written. Creating a custom RPG system is a World Anvil request, not a test-world create.
+- Standalone campaign child routes (`/session`, `/party`, `/logentry`, `/character`) return HTML 404. The campaign read includes those children as references at granularity 2 and 3.
+- Some 422 bodies include a server stack trace. Paths from those traces are not copied here.
+- Some PATCH fields return 200 and do not persist. The schema descriptions record the ones that were checked. That list is not every field in the spec.
+
+## References and credits
+
+These sources were leads. Nothing from them is copied into this repo. A route or field is in the spec only after a live check.
+
+- [SoulLink](https://gitlab.com/SoulLink), with explicit permission to consult and cross-reference: [pywaclient](https://gitlab.com/SoulLink/world-anvil-api-client) (Apache 2.0) and [world-anvil-kotlin-api-client](https://gitlab.com/SoulLink/world-anvil-kotlin-api-client).
+- [Tillerz](https://github.com/Tillerz), [wa-tools](https://github.com/Tillerz/wa-tools). A World Anvil backup tool. It was the lead for the campaign, interactive table, org chart, and calendar routes. Those routes were then checked live. Its README also names campaign child routes that return HTML 404.
+- jedi_trem (Discord) shared `interactive-table.openapi.yml` and `interactive-table.schema.json`. Each claim was checked live. The payload's `options`, `columns`, and `rows` round-trip. Claims that `payload` is required and that it must be a string were rejected by the API and are not in this spec.
+
 ---
 
 ## Overview
@@ -26,7 +67,7 @@ The intent is **descriptive**, not prescriptive: this is what the fork sees and 
 | **P2** | Runtime response-shape bugs that produce incorrect or unexpected client behaviour |
 | **P3** | Schema-quality issues (type/format confusion, validator warnings, cosmetic) |
 | **P4** | Missing or stale endpoints and schemas |
-| **P5** | Findings currently blocked on the outstanding `/image` outage |
+| **P5** | Findings originally blocked on the `/image` outage. That outage did not reproduce in December 2026. |
 
 Executive summary of the highest-leverage items follows below; full per-item detail follows that.
 
@@ -36,7 +77,7 @@ Executive summary of the highest-leverage items follows below; full per-item det
 
 If the WA API team can only address a handful of items, these five deliver the largest quality-of-life improvement for third-party clients.
 
-1. **P0.1 — `/image` and `POST /world/images` return HTTP 500.** Blocks all image metadata reads for every client. Server-side; no client-side workaround possible.
+1. **P0.1 — `/image` and `POST /world/images` return HTTP 500.** Blocks all image metadata reads for every client. Server-side; no client-side workaround possible. As of 2026-12-02 these calls return 200. See the December 2026 status.
 2. **P1.10 — `Date` schema name collides with `openapi-generator`'s built-in `LocalDate` mapping.** Every downstream `updateDate` field deserialises wrong for any client generated via the Kotlin, Java, or C# generators until this is renamed. A one-word rename in the spec fixes it globally.
 3. **P3.5 — `parts/schemas/limit.yml` declares `limit`/`offset` as `type: string` with numeric `minimum`/`maximum`.** The shape is broken at source. Every list endpoint (`General`, `Articles`) is affected. One-word fix (`string` → `integer`).
 4. **P1.7 — `parts/timeline/schemas/chronicle.update.yml` is served as a 0-byte file on the CDN.** Blocks Chronicle `PATCH` validation. Every consumer has to author a local stub.
@@ -66,7 +107,7 @@ Reproduced against a second world with the same result. `pywaclient` uses identi
 
 **Impact**: All image metadata operations fail. Image bytes remain accessible via the DigitalOcean Spaces CDN URLs embedded in world/article responses, but listing images by world and fetching image metadata by ID are entirely blocked.
 
-**Fork patch**: None possible — server-side. Documented as a known runtime issue in the generated client's docs so downstream consumers don't rediscover it.
+**Fork patch**: None possible while the 500 stood. As of 2026-12-02, `GET /image` and `POST /world/images` return 200, and `PUT /image` creates a metadata record. The image read and create schemas in this fork match those calls.
 
 **Recommendation**: Restore metadata endpoints.
 
@@ -382,7 +423,9 @@ General:
 
 This is not a generator emission quirk — it's a bug in the published spec itself. Every list endpoint referencing `#/General` or `#/Articles` inherits it.
 
-**Recommendation**: Change `type: string` to `type: integer`. The numeric bounds already declared (min/max) then apply correctly.
+**Fork patch**: This fork types both fields as `integer`. List calls accepted integer `limit` and `offset`.
+
+**Recommendation**: Change `type: string` to `type: integer` in the published spec. The numeric bounds already declared (min/max) then apply correctly.
 
 ### P3.6 — 5 `nullable-type-sibling` errors (OpenAPI 3.0.3 violations)
 
@@ -393,6 +436,8 @@ This is not a generator emission quirk — it's a bug in the published spec itse
 ### P3.7 — `no-invalid-schema-examples` warnings from `redocly lint`
 
 **Symptom**: `redocly lint` reports multiple cases where an `example:` value does not conform to its declared schema. Running `redocly lint` locally surfaces the specific file:line locations.
+
+**Fork patch**: Corrected in this fork. As of 2026-12-02, `redocly lint` reports 0 errors and 0 warnings.
 
 **Recommendation**: Correct the example values (or the schemas) so they align.
 
@@ -482,7 +527,9 @@ This is not a generator emission quirk — it's a bug in the published spec itse
 
 **Symptom**: Probed `/era`, `/eras`, `/timeline/era`, and `POST /timeline/eras` — all return 404. `pywaclient` has an `EraCrudEndpoint` class that references this schema, but the endpoint appears decommissioned or beta-only.
 
-**Recommendation**: Either deploy the endpoint or remove the ref-only schema. If beta-only, document it as such.
+**December 2026**: Still no public era route. A timeline read at granularity 2 and 3 returns eras as references (`era.ref.yml` fields only). `PATCH /timeline` with `eras` returns HTML 500. `PUT /timeline` accepts an `eras` array and reads `eras` back as null. The web UI writes eras through a cookie-authenticated internal API that is not part of this public spec.
+
+**Recommendation**: Either deploy a public era route or document eras as read-only references on the timeline.
 
 ### P4.5 — Folder `entityType` enum members with no backing endpoint
 
@@ -498,11 +545,11 @@ This is not a generator emission quirk — it's a bug in the published spec itse
 
 **Symptom**: Three property names in `image.yml` appear to be typos: `charater` on lines 146 and 173, `gallieries` on line 148. The `$ref` targets they point at are correctly spelled (`character.ref.yml`, `gallery.yml`), which strongly suggests these are spec-side authoring typos rather than reflections of the server's actual JSON keys.
 
-**Status**: **Blocked.** Empirical resolution requires a working `GET /image?id=<real>` probe, which is not currently possible (see P0.1).
+**Status**: Resolved in this fork on 2026-12-02, after P0.1 stopped reproducing. `GET /image?id=7812044` at granularities 2 and 3 returns `character` and `galleries`. It does not return `charater` or `gallieries`.
 
-**Fork patch**: Intentionally not patched. If WA's runtime JSON actually emits the misspelled keys, correcting them locally would cause silent `null` fields in every generated client's `ImageFull` / `ImageUpdate` model.
+**Fork patch**: The keys in `ImageFull` and `ImageUpdate` are `character` and `galleries`.
 
-**Recommendation**: Once P0.1 is resolved, re-probe and apply the corrective fix. If WA can confirm the intended key names in advance, the correction can be applied without a probe.
+**Recommendation**: Rename the keys in the published spec to match the live JSON.
 
 ---
 

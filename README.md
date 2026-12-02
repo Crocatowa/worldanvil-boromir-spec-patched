@@ -82,10 +82,13 @@ Redocly lint reports 0 errors and 0 warnings on this revision. `openapi-generato
 
 ## Attributions
 
-Two independent WA API client projects by [SoulLink](https://gitlab.com/SoulLink) were consulted (not vendored) as sanity-check references during the discovery and patching work in this fork. Explicit permission from the author to consult and cross-reference.
+These projects and people were consulted while patching. None of their code is vendored here. A route or field is in the spec only after a live check.
 
-- **[pywaclient](https://gitlab.com/SoulLink/world-anvil-api-client)** (Apache 2.0) — the WA-endorsed Python reference client. Used to cross-check endpoint shapes, request bodies, and expected constants where WA's spec was ambiguous or incomplete.
-- **[world-anvil-kotlin-api-client](https://gitlab.com/SoulLink/world-anvil-kotlin-api-client)** — a Kotlin client for the same API. Used as a second reference, particularly for enum values that were hard to surface via live probes alone.
+- **[SoulLink](https://gitlab.com/SoulLink)** — explicit permission to consult and cross-reference.
+  - **[pywaclient](https://gitlab.com/SoulLink/world-anvil-api-client)** (Apache 2.0) — the WA-endorsed Python reference client. Used to cross-check endpoint shapes, request bodies, and expected constants where WA's spec was ambiguous or incomplete.
+  - **[world-anvil-kotlin-api-client](https://gitlab.com/SoulLink/world-anvil-kotlin-api-client)** — a Kotlin client for the same API. Used as a second reference, particularly for enum values that were hard to surface via live probes alone.
+- **[Tillerz](https://github.com/Tillerz)** — **[wa-tools](https://github.com/Tillerz/wa-tools)**, a World Anvil backup tool. It was the lead for the campaign, interactive table, org chart, and calendar routes. Those routes were then checked against the live API.
+- **jedi_trem** (Discord) shared `interactive-table.openapi.yml` and `interactive-table.schema.json`. Each claim in those files was checked against the live API. Verified pieces were adopted. Claims the live API rejected were not.
 
 See [NOTICE.md](./NOTICE.md) for World Anvil's ownership of the underlying spec and the license terms that bind downstream use.
 

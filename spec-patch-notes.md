@@ -4,6 +4,16 @@ Per-discovery evidence log for the patches applied in this fork. Each entry docu
 
 Entries are chronological — earlier discoveries surface later ones as they're fixed. Cross-references between entries indicate related bugs found while working through the layers.
 
+Discoveries 1–12 are the July 2026 pass. Discovery 13 is the December 2026 live pass. Where an earlier entry says an image key or the image endpoints are still blocked, Discovery 13 is the later result.
+
+## References and credits
+
+These sources were leads. Nothing from them is copied into this repo. A route or field is in the spec only after a live check.
+
+- [SoulLink](https://gitlab.com/SoulLink), with explicit permission to consult and cross-reference: [pywaclient](https://gitlab.com/SoulLink/world-anvil-api-client) (Apache 2.0) and [world-anvil-kotlin-api-client](https://gitlab.com/SoulLink/world-anvil-kotlin-api-client).
+- [Tillerz](https://github.com/Tillerz), [wa-tools](https://github.com/Tillerz/wa-tools). A World Anvil backup tool. It was the lead for the campaign, interactive table, org chart, and calendar routes. Those routes were then checked live.
+- jedi_trem (Discord) shared `interactive-table.openapi.yml` and `interactive-table.schema.json`. Each claim was checked live. Verified pieces were adopted. Claims the live API rejected were not.
+
 ---
 
 ## Discovery 1 — `parts/blocktemplate/schemas/blocktemplate.yml`: missing `allOf:` wrapper on four schemas
@@ -485,10 +495,12 @@ resolves them.
 ### Update (post-probe attempt)
 Live probe attempts were **blocked by a WA server-side regression on
 image endpoints**. This finding is escalated to a standalone entry —
-see Discovery 12. Property-name items in the table above remain
-**unresolved**; this fork preserves the misspelled keys `charater` and
-`gallieries` verbatim to avoid silently returning `null` fields if WA's
-actual JSON still uses the typos.
+see Discovery 12. At the time, this fork preserved the misspelled keys
+`charater` and `gallieries`.
+
+### Update (2026-12-02)
+Resolved by Discovery 13. The live keys are `character` and `galleries`.
+This fork uses those names.
 
 ---
 
@@ -576,6 +588,8 @@ worlds that weren't sampled.
 3. **`url` example inaccuracy** (see Ancillary CDN findings above). Low
    severity; bundle with description-typo batch from Discovery 11.
 
+Items 1 and 2 were resolved on 2026-12-02. See Discovery 13.
+
 ---
 
 ## Non-blocking observations
@@ -597,7 +611,49 @@ main discoveries above.
   generator cannot cleanly reduce to a single model type; usually harmless
   but worth cataloguing.
 - **`Validation 'minimum' has no effect on schema 'string'. Ignoring!`** —
-  `parts/schemas/limit.yml` uses `type: string` with `minimum`/`maximum`
-  (WA quirk: pagination values are strings). Cosmetic; fix would be to
-  drop the numeric bounds or switch to `type: integer` (see
+  the published `limit.yml` uses `type: string` with `minimum`/`maximum`.
+  This fork types both fields as `integer` (see
   [UPSTREAM_ISSUES.md](./UPSTREAM_ISSUES.md) § P3.5).
+
+---
+
+## Discovery 13 — December 2026 live pass
+
+### Symptom
+The July catalog left image keys unresolved, left several live routes
+out of the spec, and left request bodies empty where the server accepts
+a body. A later pass checked the spec against the test world.
+
+### What the live API did
+- Image metadata reads and the world image list return 200. `PUT /image`
+  creates a record when `filename`, `state`, `isFeatured`, and `data` are
+  sent. Granularity 2 and 3 return `character` and `galleries`, not
+  `charater` or `gallieries`. Image `7812044` is in gallery `220862`
+  ("Test Gallery 1"). There is no public `/gallery` route.
+- Era paths still return HTML 404. Timeline reads at granularity 2 and 3
+  return era references only. `PATCH /timeline` with `eras` returns HTML
+  500. `PUT /timeline` ignores an `eras` array.
+- `PUT /history` requires `title`, `year`, and `world: {id}`.
+- Interactive-table `options`, `columns`, and `rows` round-trip. An empty
+  payload object is returned as `[]`. The files shared by jedi_trem were
+  checked claim by claim. Claims that `payload` is required, and that it
+  must be a string, were rejected by the API.
+- `POST /world/blocks` and `POST /map/markers` return 403
+  `access_denied`. `POST /blocktemplate/blocktemplateparts` returns 422.
+  `PUT`, `PATCH`, and `DELETE` on `/rpgsystem` were not exercised against
+  an owned system.
+
+### Local fix
+The spec in this repo was updated to match the calls that succeeded.
+Keys the live API did not return were removed or renamed. Fields that
+return HTML 500, or that return 200 and do not persist, are described
+on the schema. Granularity responses that overlap use `anyOf`.
+Manuscript operations declare the shared 4xx responses. `redocly lint`
+reports 0 errors and 0 warnings.
+
+### Recommendation
+Restore a public way to create and edit eras, or document them as
+read-only references. A PATCH that cannot be stored should return a
+JSON error instead of an HTML 500. The 403s on `/world/blocks` and
+`/map/markers` are access denials on routes that exist, so the list
+shape is still unknown.
