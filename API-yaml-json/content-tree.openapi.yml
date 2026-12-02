@@ -1,0 +1,52 @@
+# World Anvil Content Trees (unofficial). Internally a Content Tree is an "Orgchart".
+# Reverse-engineered 2026-11-28, read-only: Boromir probes on the 5E world (the user's 7 trees: Realms, Gods and Faiths,
+# People of Tabula Rasa, Factions and Guilds, The Bestiary, The Story So Far, Life, Magic and the Table) and the
+# tree editor page /world/orgchart/{id}/edit (server-rendered Symfony forms, no JSON API).
+#
+# Boromir: GET orgchart and POST world/orgcharts work (CLAUDE.md said Content Trees had no API). They return the tree's
+# record only: no nodes at any granularity, and no orgchart item endpoint answers (orgchartitem, orgchart/items: 404).
+# PUT/PATCH/DELETE orgchart were not tried. The nodes ("items") are edited only through the website forms listed under
+# x-web-forms; tools/wa_trees.py's kit (add by tag, then arrange) stays the way to build them.
+openapi: "3.0.3"
+info:
+  title: World Anvil Content Trees (Orgchart, unofficial)
+  version: 2.0.0-boromir-orgchart-2026-11-28
+servers:
+  - url: https://www.worldanvil.com/api/external/boromir
+security:
+  - ApplicationKey: []
+    UserAuthenticationToken: []
+paths:
+  /orgchart:
+    get:
+      operationId: readOrgchart
+      summary: A Content Tree's record (observed). Granularity 2+ adds author and world; no items at any level
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, schema: {type: integer, enum: [-1, 0, 1, 2, 3]}}
+      responses:
+        "200": {description: The tree, content: {application/json: {schema: {$ref: "content-tree.schema.json#/$defs/Orgchart"}}}}
+        "404": {description: '{"success":"false","error":"resource_not_found"}'}
+  /world/orgcharts:
+    post:
+      operationId: listOrgchartsByWorld
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}]
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {limit: {type: integer, maximum: 100}, offset: {type: integer}}}}}
+      responses:
+        "200":
+          description: '{"success": true, "entities": [OrgchartRef]} (observed: 7)'
+components:
+  securitySchemes:
+    ApplicationKey: {type: apiKey, in: header, name: x-application-key}
+    UserAuthenticationToken: {type: apiKey, in: header, name: x-auth-token}
+x-embed: '[orgchart:ID] is not confirmed; the editor shows the embed on the tree page. The tree''s url is /world/orgchart/{id}/edit.'
+x-web-forms:
+  description: >-
+    Website-only forms (session cookie + a per-form CSRF _token; reference only, do not script). Field names are as in the
+    HTML. Item fields are #/$defs/OrgchartItemForm in content-tree.schema.json.
+  editTree: {method: POST, path: "/world/orgchart/{id}/edit", form: chartbundle_orgchart, fields: [title, description, state, "subscribergroups[]", _token]}
+  newItem: {method: POST, path: "/world/orgchart/{id}/item/new", form: chartbundle_orgchart, fields: [article, parent, title, description, position, cover, state, "subscribergroups[]", _token]}
+  editItem: {method: GET+POST, path: "/world/orgchart/item/{itemId}/edit"}
+  moveItem: {method: POST, path: "/world/orgchart/item/{itemId}/edit-parent", description: Drag-and-drop re-parenting from the sortable tree list}
+  addByTag: {method: GET, path: "/world/orgchart/{id}/add-by-tag", query: {tag: "an article tag, e.g. tree-realms"}, description: Adds every article with the tag as an item}

@@ -1,0 +1,43 @@
+{
+ "success": true,
+ "entities": [
+  {
+   "id": "8eba3232-32b5-4813-911a-ff55c4043f37",
+   "title": "Factions and Guilds",
+   "slug": null,
+   "state": "public",
+   "isWip": null,
+   "isDraft": null,
+   "entityClass": "Orgchart",
+   "icon": null,
+   "url": "https://www.worldanvil.com/world/orgchart/8eba3232-32b5-4813-911a-ff55c4043f37/edit",
+   "subscribergroups": [],
+   "folderId": "-1",
+   "tags": null,
+   "updateDate": {
+    "date": "2026-11-26 07:17:53.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   }
+  },
+  {
+   "id": "b6bb5a38-1f01-4693-81c3-faf7d6ab467a",
+   "title": "Gods and Faiths",
+   "slug": null,
+   "state": "public",
+   "isWip": null,
+   "isDraft": null,
+   "entityClass": "Orgchart",
+   "icon": null,
+   "url": "https://www.worldanvil.com/world/orgchart/b6bb5a38-1f01-4693-81c3-faf7d6ab467a/edit",
+   "subscribergroups": [],
+   "folderId": "-1",
+   "tags": null,
+   "updateDate": {
+    "date": "2026-11-26 07:16:41.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   }
+  }
+ ]
+}

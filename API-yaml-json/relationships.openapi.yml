@@ -1,0 +1,84 @@
+# World Anvil Diplomacy Webs and Family Trees (unofficial)
+# Reverse-engineered 2026-11-28, read-only, from: the website's world JSON feeds (fetched in the logged-in browser for both
+# worlds), the renderers that draw them (/modules/clotho/js/clotho.js for diplomacy, /modules/familytrees/js/rhea.js for
+# family trees), the Athena editor bundle, and the person article record (GET article granularity 2).
+#
+# Neither feature is a stored "web" or "tree" object:
+#   * A Diplomacy Web is drawn from the world's organization articles plus relationship_organization records
+#     (org A <-> org B, a score for each side, a diplomatic status, notes). The embed picks organizations by article tag:
+#     [diplomacy:#TAG] (our tools/wa_diplomacy.py tags them diplomacy-<web>) or one org's web by id.
+#   * A Family Tree is drawn from Person articles: the parent fields on each person (parentBiological1/2,
+#     parentAdopting1/2, parentSurrogate), plus character relationships with subtype "spouses". Embeds: [familytree:ID],
+#     [bloodline:ID] (ID = the starting person article).
+# Boromir has none of these routes (relationship_organization, conflictside, etc. all 404). Person parent fields are plain
+# article fields, so Boromir article PATCH may set them (untested); relationship_organization records are Aboleth-only.
+openapi: "3.0.3"
+info:
+  title: World Anvil Diplomacy Webs and Family Trees (unofficial)
+  version: 2.0.0-wa-relationships-2026-11-28
+servers:
+  - url: https://www.worldanvil.com
+    description: Website (session cookie). Reference only; not covered by the Boromir licence.
+paths:
+  /api/world/{worldId}/diplomacy.json:
+    get:
+      operationId: worldDiplomacyFeed
+      summary: Every organization plus every org-to-org relation in the world (observed; what clotho.js draws)
+      parameters: [{name: worldId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        "200": {description: The feed, content: {application/json: {schema: {$ref: "relationships.schema.json#/$defs/DiplomacyFeed"}}}}
+  /api/world/{worldId}/relationships.json:
+    get:
+      operationId: worldRelationshipsFeed
+      summary: Every person article plus every character relation (observed; what rhea.js draws)
+      parameters: [{name: worldId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        "200": {description: The feed, content: {application/json: {schema: {$ref: "relationships.schema.json#/$defs/RelationshipsFeed"}}}}
+  /api/internal/aboleth/organization/relationship_organizations:
+    post:
+      operationId: abolethListOrgRelationships
+      summary: One organization's relations (observed POST; GET is 405)
+      parameters:
+        - {name: id, in: query, required: true, description: Organization article id, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, schema: {type: integer}}
+      requestBody: {content: {application/json: {schema: {type: object, properties: {offset: {type: integer}, limit: {type: integer}}}}}}
+      responses: {"200": {description: '{"success": true, "entities": [OrgRelation]}'}}
+  /api/internal/aboleth/relationship_organization:
+    get:
+      operationId: abolethReadOrgRelation
+      summary: One relation (bundle; the editor also deletes with this route)
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}]
+      responses: {"200": {description: '#/$defs/OrgRelation'}}
+  /api/internal/aboleth/article/diplomacy/previewer:
+    post:
+      operationId: abolethDiplomacyPreviewer
+      summary: 'Returns {success, data: "<div data-component=clotho data-clotho-type=diplomacy data-clotho-id=ORG ...>"} (observed)'
+      parameters: [{name: identifier, in: query, required: true, description: 'Organization id, or #tag', schema: {type: string}}]
+      responses: {"200": {description: Embed HTML}}
+  /api/internal/aboleth/article/familytree/previewer:
+    post:
+      operationId: abolethFamilyTreePreviewer
+      summary: 'Returns {success, data: "<div class=rhea-family-tree data-initial-char=PERSON data-world-id=...>"} (observed)'
+      parameters: [{name: id, in: query, required: true, description: Person article id, schema: {type: string, format: uuid}}]
+      responses: {"200": {description: Embed HTML}}
+  /api/internal/aboleth/article/bloodline/previewer:
+    post:
+      operationId: abolethBloodlinePreviewer
+      parameters: [{name: id, in: query, required: true, schema: {type: string, format: uuid}}]
+      responses: {"200": {description: Embed HTML}}
+  /api/internal/aboleth/article/conflictsides:
+    get:
+      operationId: abolethConflictSides
+      summary: The sides of a Military Conflict article (bundle only)
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, schema: {type: integer}}
+      responses: {"200": {description: Conflict sides}}
+x-embeds:
+  diplomacyByTag: "[diplomacy:#TAG]"
+  diplomacyByOrg: "[diplomacy:ORG_ID]"
+  familyTree: "[familytree:PERSON_ID]"
+  bloodline: "[bloodline:PERSON_ID]"
+x-observed-2026-11-28: >-
+  Both worlds: diplomacy.json lists the organizations (5E 43 org articles) with relations []; relationships.json lists
+  the persons with relations []. No relationships have been entered yet.

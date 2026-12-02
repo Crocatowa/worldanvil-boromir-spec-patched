@@ -1,0 +1,82 @@
+# World Anvil RPG Campaign Manager (unofficial): campaigns, parties, sessions, characters
+# Reverse-engineered 2026-11-28 from read-only Boromir probes (both worlds, granularity -1..3) and the Athena editor
+# bundle (prodromos index-*.js), whose Aboleth calls run on the browser session. Nothing here was written.
+#
+# Boromir has a working, unlisted `campaign` entity (CLAUDE.md said no campaign endpoints were known):
+#   GET campaign, POST world/campaigns (the world's campaigns), POST user/campaigns (every campaign you run).
+# Parties and heroes come back only as refs inside a campaign (GET party, campaign/parties, user/heroes ... are all 404).
+# Sessions and the world's characters are only on Aboleth (/api/internal/aboleth/, the logged-in website's own API:
+# cookie auth, not covered by the Boromir licence; reference only). PUT/PATCH campaign were not tried.
+openapi: "3.0.3"
+info:
+  title: World Anvil Campaign Manager (unofficial)
+  version: 2.0.0-boromir-campaign-2026-11-28
+servers:
+  - url: https://www.worldanvil.com/api/external/boromir
+  - url: https://www.worldanvil.com/api/internal/aboleth
+    description: Website session API (reference only)
+security:
+  - ApplicationKey: []
+    UserAuthenticationToken: []
+paths:
+  /campaign:
+    get:
+      operationId: readCampaign
+      summary: One campaign (observed). Granularity 2+ adds cover, parties, master, storytellers, system, world, almanac, articles
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, schema: {type: integer, enum: [-1, 0, 1, 2, 3]}}
+      responses:
+        "200": {description: The campaign, content: {application/json: {schema: {$ref: "campaign.schema.json#/$defs/Campaign"}}}}
+        "404": {description: '{"success":"false","error":"resource_not_found"}'}
+  /world/campaigns:
+    post:
+      operationId: listCampaignsByWorld
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses:
+        "200": {description: '{"success": true, "entities": [CampaignRef]} (observed: 1 per world)'}
+  /user/campaigns:
+    post:
+      operationId: listCampaignsByUser
+      parameters: [{name: id, in: query, required: true, description: User id (GET identity), schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses:
+        "200": {description: '{"success": true, "entities": [CampaignRef]} (observed: all 5 of the user''s campaigns, across worlds)'}
+  /campaign/sessions:
+    post:
+      x-server: aboleth
+      operationId: abolethListCampaignSessions
+      summary: The campaign's sessions (Aboleth only; observed [] on Boromir's 404 route)
+      parameters: [{name: id, in: query, required: true, description: Campaign id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": [...]} (0 observed)'}}
+  /world/characters:
+    post:
+      x-server: aboleth
+      operationId: abolethListWorldCharacters
+      summary: Heroes (player characters) in the world (Aboleth only)
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": [...]} (0 observed)'}}
+components:
+  securitySchemes:
+    ApplicationKey: {type: apiKey, in: header, name: x-application-key}
+    UserAuthenticationToken: {type: apiKey, in: header, name: x-auth-token}
+  schemas:
+    ListBody:
+      type: object
+      properties:
+        limit: {type: integer, minimum: 1, maximum: 100}
+        offset: {type: integer, minimum: 0}
+x-web-routes:
+  description: Website pages for the same objects (Athena bundle); handy for links in kits
+  campaignDashboard: /heroes/campaign/{campaignId}/dashboard
+  newCampaign: /heroes/campaign/new
+  party: /heroes/campaign/party/{partyId}
+  worldHeroesDashboard: /heroes/world/{worldSlug}/dashboard
+  newCharacter: /heroes/character/new
+  quests: /heroes/quest/quests
+  journal: /hero/journal/list
+  live: /heroes/live
+  publicCampaign: /epic/{campaignSlug}

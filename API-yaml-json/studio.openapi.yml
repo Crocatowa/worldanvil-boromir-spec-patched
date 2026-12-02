@@ -1,0 +1,103 @@
+# World Anvil Studio and other world tools (unofficial): Random Generators (generators, routers, templates), Article
+# Templates, Map Pins, Sheets, Discussion Boards, To-dos.
+# Reverse-engineered 2026-11-28, read-only, from the Studio pages (/studio/generators, /studio/article/list, /studio/pins,
+# /studio/sheets), their XHR tabs, the guides embedded in them, /world/board, and Boromir probes. Nothing was written.
+#
+# Boromir coverage (probed with a dummy id: "resource_not_found" means the route exists):
+#   generator, template          GET exists; POST user/generators and user/templates list them (0 each today)
+#   custom_article_template      GET exists; POST world/custom_article_templates lists them (0 today)
+#   markertype (Map Pins)        in the official spec; POST markertypes lists the built-in pins
+#   blocktemplate (Sheets)       in the official spec; already used by tools/wa_blocks.py, wa_block_layouts.py, wa_sheet.py
+#   board (Discussion Boards)    GET exists; POST world/boards lists them (0 today). No post/thread route was found
+#   todo                         GET exists; POST world/todos lists them (body {offset}; 0 today)
+# Routers have no Boromir route that answered. Create/update bodies for generator/template/board/todo were not tried.
+# Payload formats below come from World Anvil's own in-page guides (quoted in studio.schema.json).
+openapi: "3.0.3"
+info:
+  title: World Anvil Studio and world tools (unofficial)
+  version: 2.0.0-wa-studio-2026-11-28
+servers:
+  - url: https://www.worldanvil.com/api/external/boromir
+security:
+  - ApplicationKey: []
+    UserAuthenticationToken: []
+paths:
+  /generator:
+    get:
+      operationId: readGenerator
+      summary: A random generator (route exists; record shape unobserved, assumed #/$defs/Generator)
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}, {name: granularity, in: query, schema: {type: integer}}]
+      responses: {"200": {description: The generator, content: {application/json: {schema: {$ref: "studio.schema.json#/$defs/Generator"}}}}}
+  /user/generators:
+    post:
+      operationId: listGeneratorsByUser
+      parameters: [{name: id, in: query, required: true, description: User id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": []} (observed)'}}
+  /template:
+    get:
+      operationId: readGeneratorTemplate
+      summary: A random-generator template, simple or article (route exists; shape unobserved)
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}, {name: granularity, in: query, schema: {type: integer}}]
+      responses: {"200": {description: The template, content: {application/json: {schema: {$ref: "studio.schema.json#/$defs/GeneratorTemplate"}}}}}
+  /user/templates:
+    post:
+      operationId: listGeneratorTemplatesByUser
+      parameters: [{name: id, in: query, required: true, description: User id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": []} (observed)'}}
+  /custom_article_template:
+    get:
+      operationId: readCustomArticleTemplate
+      summary: An Article Templates Studio template (route exists; shape unobserved)
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}, {name: granularity, in: query, schema: {type: integer}}]
+      responses: {"200": {description: The template, content: {application/json: {schema: {$ref: "studio.schema.json#/$defs/CustomArticleTemplate"}}}}}
+  /world/custom_article_templates:
+    post:
+      operationId: listCustomArticleTemplatesByWorld
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}, {name: granularity, in: query, schema: {type: integer}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": []} (observed)'}}
+  /board:
+    get:
+      operationId: readBoard
+      summary: A discussion board (route exists; shape unobserved, assumed #/$defs/Board)
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}, {name: granularity, in: query, schema: {type: integer}}]
+      responses: {"200": {description: The board, content: {application/json: {schema: {$ref: "studio.schema.json#/$defs/Board"}}}}}
+  /world/boards:
+    post:
+      operationId: listBoardsByWorld
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}}
+      responses: {"200": {description: '{"success": true, "entities": []} (observed)'}}
+  /todo:
+    get:
+      operationId: readTodo
+      parameters: [{name: id, in: query, required: true, schema: {type: string}}]
+      responses: {"200": {description: A to-do item}}
+  /world/todos:
+    post:
+      operationId: listTodosByWorld
+      parameters: [{name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}]
+      requestBody: {content: {application/json: {schema: {type: object, properties: {offset: {type: integer}}}}}}
+      responses: {"200": {description: '{"success": true, "entities": []} (observed)'}}
+components:
+  securitySchemes:
+    ApplicationKey: {type: apiKey, in: header, name: x-application-key}
+    UserAuthenticationToken: {type: apiKey, in: header, name: x-auth-token}
+  schemas:
+    ListBody:
+      type: object
+      properties:
+        limit: {type: integer, minimum: 1, maximum: 100}
+        offset: {type: integer, minimum: 0}
+x-web-forms:
+  description: Website forms (session cookie + CSRF token; reference only). Field schemas in studio.schema.json.
+  generatorNew: {method: POST, path: /studio/generators/generator/new, schema: "studio.schema.json#/$defs/GeneratorForm"}
+  generatorTabs: {GET: [/studio/generators/generator/index, /studio/generators/router/index, /studio/generators/template/index], search: /studio/generators/generator/search}
+  routerNew: {method: POST, path: /studio/generators/router/new, schema: "studio.schema.json#/$defs/RouterForm", note: path inferred from the generator form}
+  articleTemplateNew: {method: POST, path: /studio/article/new, schema: "studio.schema.json#/$defs/CustomArticleTemplateForm"}
+  articleFromTemplate: {method: GET, path: "/world/{relatedTemplateType}/new?custom_template={templateId}&type={relatedTemplateType}"}
+  mapPinNew: {method: POST, path: /world/pin/new, schema: "studio.schema.json#/$defs/MapPinForm", note: "pin images upload to /api/internal/aboleth/image/cdn (10 MB limit); a template is at /files/pin_template.zip"}
+  boardNew: {method: POST, path: /world/board/new, schema: "studio.schema.json#/$defs/BoardForm"}
+  sheets: {page: /studio/sheets, note: "Block templates; see the official spec's blocktemplate and tools/wa_block_layouts.py"}

@@ -1,0 +1,225 @@
+{
+ "id": "8d4dfa5b-99fe-4a51-bbc4-1c9a91d61bb4",
+ "title": "The Legendary Heroes are Gamers!",
+ "slug": "BkEud42R1QItwNSRWoUZk1zR5aHXHJ",
+ "state": "public",
+ "isWip": null,
+ "isDraft": null,
+ "entityClass": "Campaign",
+ "icon": null,
+ "url": "https://www.worldanvil.com/epic/BkEud42R1QItwNSRWoUZk1zR5aHXHJ",
+ "subscribergroups": [],
+ "folderId": "-1",
+ "tags": null,
+ "updateDate": {
+  "date": "2026-11-16 20:11:33.000000",
+  "timezone_type": 3,
+  "timezone": "Europe/London"
+ },
+ "excerpt": "A Group of Gamers Have been Isekai'ed and must save the world from the Demon King",
+ "description": null,
+ "displayDate": null,
+ "systemMeta": null,
+ "theme": null,
+ "groupstate": null,
+ "startdate": null,
+ "enddate": null,
+ "twitch": null,
+ "roll20url": null,
+ "foundryvtturl": null,
+ "powervtturl": null,
+ "discord": null,
+ "displayCss": null,
+ "creationDate": {
+  "date": "2026-11-15 15:36:00.000000",
+  "timezone_type": 3,
+  "timezone": "Europe/London"
+ },
+ "position": null,
+ "views": null,
+ "isActive": 1,
+ "isVisible": 1,
+ "isStored": false,
+ "accessCode": "<redacted>",
+ "cover": {
+  "id": 8164712,
+  "title": "3e9f07d2-07db-44e2-9871-6b1f2001387e-1.png",
+  "slug": null,
+  "state": "public",
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "Image",
+  "icon": "fa-solid fa-image",
+  "url": "https://wa-cdn.nyc3.digitaloceanspaces.com/user-data/production/00000000-0000-4000-8000-00000000u5e7/uploads/images/e56ede2df19550d4a9e8bd481f5d9831.png",
+  "subscribergroups": [],
+  "folderId": "-1",
+  "tags": null,
+  "updateDate": {
+   "date": "2026-11-24 23:09:34.000000",
+   "timezone_type": 3,
+   "timezone": "Europe/London"
+  }
+ },
+ "coverSource": "World",
+ "parties": [
+  {
+   "id": "e13104bc-fb3f-4b0e-aa18-bcddd129c141",
+   "title": "Adventurers of Tabulas Rasa",
+   "slug": null,
+   "state": null,
+   "isWip": null,
+   "isDraft": null,
+   "entityClass": "Party",
+   "icon": null,
+   "url": "https://www.worldanvil.com/heroes/campaign/party/e13104bc-fb3f-4b0e-aa18-bcddd129c141",
+   "subscribergroups": {
+    "id": "f2faa6c7-a3a0-415e-b802-b358bc46c065",
+    "title": "Adventurers of Tabulas Rasa Party",
+    "slug": null,
+    "state": null,
+    "isWip": null,
+    "isDraft": null,
+    "entityClass": "SubscriberGroup",
+    "icon": null,
+    "url": null,
+    "subscribergroups": [],
+    "folderId": null,
+    "tags": null,
+    "updateDate": null
+   },
+   "folderId": null,
+   "tags": null,
+   "updateDate": null
+  }
+ ],
+ "master": {
+  "id": "00000000-0000-4000-8000-00000000u5e7",
+  "title": "<user>",
+  "slug": null,
+  "state": null,
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "User",
+  "icon": "fa-solid fa-user",
+  "url": "https://www.worldanvil.com/~<user>",
+  "subscribergroups": [],
+  "folderId": null,
+  "tags": null,
+  "updateDate": null
+ },
+ "world": {
+  "id": "4edf2cd2-6359-45a3-a2d3-5ccc2224be72",
+  "title": "Tabula Rasa",
+  "slug": "tabulas-rasa-dvader",
+  "state": "public",
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "World",
+  "icon": "fa-solid fa-globe-stand",
+  "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader",
+  "subscribergroups": [
+   {
+    "id": "f2faa6c7-a3a0-415e-b802-b358bc46c065",
+    "title": "Adventurers of Tabulas Rasa Party",
+    "slug": null,
+    "state": null,
+    "entityClass": "SubscriberGroup",
+    "icon": null,
+    "url": null,
+    "subscribergroups": []
+   },
+   {
+    "id": "3a303a60-4a1f-4cf6-b9e4-f80c8cbe965c",
+    "title": "Tabulas Rasa Campaign Players",
+    "slug": null,
+    "state": null,
+    "entityClass": "SubscriberGroup",
+    "icon": null,
+    "url": null,
+    "subscribergroups": []
+   }
+  ],
+  "folderId": "-1",
+  "tags": "isekai,comedy,high fantasy,anime",
+  "updateDate": {
+   "date": "2026-11-28 06:45:39.000000",
+   "timezone_type": 3,
+   "timezone": "Europe/London"
+  }
+ },
+ "system": {
+  "id": 1,
+  "title": "Dungeons & Dragons 5e",
+  "slug": null,
+  "state": null,
+  "isWip": null,
+  "isDraft": null,
+  "entityClass": "RPGSRD",
+  "icon": "fa-solid fa-chess-rook-piece",
+  "url": null,
+  "subscribergroups": [],
+  "folderId": null,
+  "tags": null,
+  "updateDate": null
+ },
+ "almanac": null,
+ "storytellers": [
+  {
+   "id": "00000000-0000-4000-8000-00000000u5e7",
+   "title": "<user>",
+   "slug": null,
+   "state": null,
+   "isWip": null,
+   "isDraft": null,
+   "entityClass": "User",
+   "icon": "fa-solid fa-user",
+   "url": "https://www.worldanvil.com/~<user>",
+   "subscribergroups": [],
+   "folderId": null,
+   "tags": null,
+   "updateDate": null
+  }
+ ],
+ "articles": [
+  {
+   "id": "e74b4de7-e681-4b9e-a10b-549d01797207",
+   "title": "Aurelia's Gift Catalogue",
+   "slug": "aurelia-s-gift-catalogue-article",
+   "state": "public",
+   "isWip": false,
+   "isDraft": false,
+   "entityClass": "Article",
+   "icon": null,
+   "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/a/aurelia-s-gift-catalogue-article",
+   "subscribergroups": [],
+   "folderId": "798822f7-6df3-4b4c-955a-b7a9cbb1b054",
+   "tags": "player-facing,character-creation,divine-gifts,tree-life",
+   "updateDate": {
+    "date": "2026-11-28 02:08:03.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   }
+  },
+  {
+   "id": "4818df20-7551-44b0-8c7f-01ebf4d53c4f",
+   "title": "So You've Been Isekai'd",
+   "slug": "so-you-ve-been-isekai-d-article",
+   "state": "public",
+   "isWip": false,
+   "isDraft": false,
+   "entityClass": "Article",
+   "icon": null,
+   "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/a/so-you-ve-been-isekai-d-article",
+   "subscribergroups": [],
+   "folderId": "798822f7-6df3-4b4c-955a-b7a9cbb1b054",
+   "tags": "player-facing,primer,adventurers-guild,aldbrook,tree-life",
+   "updateDate": {
+    "date": "2026-11-27 22:48:39.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   }
+  }
+ ],
+ "isEditable": true,
+ "success": true
+}

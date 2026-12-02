@@ -1,0 +1,21 @@
+{
+ "id": "bde9b1c6-3ca5-47bd-a7c0-b473f4745e4c",
+ "title": "ZZ API probe delete me",
+ "slug": "zz-api-probe-delete-me-chronicle",
+ "state": "private",
+ "isWip": null,
+ "isDraft": null,
+ "entityClass": "Chronicle",
+ "icon": "fa-solid fa-hourglass",
+ "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/chronicle/zz-api-probe-delete-me-chronicle",
+ "subscribergroups": [],
+ "folderId": -1,
+ "tags": null,
+ "updateDate": {
+  "date": "2026-11-28 06:54:42.172382",
+  "timezone_type": 3,
+  "timezone": "Europe/London"
+ },
+ "success": true,
+ "isEditable": true
+}

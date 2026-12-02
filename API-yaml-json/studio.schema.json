@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/studio.schema.json",
+  "title": "World Anvil Studio objects (unofficial)",
+  "description": "Random Generators (generator payloads by type, routers, templates and their BBCode tags), Article Templates, Map Pins and Discussion Boards. Payload formats are World Anvil's own in-page guides (Random Generators Studio, 2026-11-28); record shapes for generator/template/board were not observed (their lists are empty) and are inferred from the forms. Companion: studio.openapi.yml. The root schema validates a generator definition file of ours: {generators, routers, templates}.",
+  "type": "object",
+  "properties": {
+    "generators": {"type": "array", "items": {"$ref": "#/$defs/GeneratorForm"}},
+    "routers": {"type": "array", "items": {"$ref": "#/$defs/RouterForm"}},
+    "templates": {"type": "array", "items": {"$ref": "#/$defs/GeneratorTemplate"}}
+  },
+  "$defs": {
+    "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The generator/router/template slug used in BBCode tags"},
+    "tagList": {"type": "string", "description": "Comma-separated tags"},
+
+    "StringPayload": {
+      "type": "object",
+      "description": "String generator: picks one value. Each entry is a plain string (weight 1) or {value, weight}. Guide example: {\"values\": {\"gyros\": {\"value\": \"Tasty Gyros\", \"weight\": 25}, \"greek_salad\": \"Healthy Greek Salad\"}}",
+      "required": ["values"],
+      "properties": {
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "oneOf": [
+              {"type": "string"},
+              {"type": "object", "required": ["value"], "properties": {"value": {"type": "string"}, "weight": {"type": "number", "minimum": 0}}, "additionalProperties": false}
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "NumberPayload": {
+      "type": "object",
+      "description": "Number generator: a whole number between from and to. The guide writes them as strings: {\"from\": \"145\", \"to\": \"210\"}",
+      "required": ["from", "to"],
+      "properties": {"from": {"type": ["string", "integer"], "pattern": "^-?[0-9]+$"}, "to": {"type": ["string", "integer"], "pattern": "^-?[0-9]+$"}},
+      "additionalProperties": false
+    },
+    "ArticleByTypePayload": {
+      "type": "object",
+      "description": "Article generator by template type, as in the article edit URL (Character is person, Tradition is ritual)",
+      "required": ["type"],
+      "properties": {"type": {"$ref": "#/$defs/articleTemplateType"}},
+      "additionalProperties": false
+    },
+    "ByTagPayload": {
+      "type": "object",
+      "description": "Article, Image, Block or Template generator by tag. scope \"author\" looks in the generator author's content (for shared generators); the default is the current user. Articles always use user scope.",
+      "required": ["tag"],
+      "properties": {"tag": {"type": "string"}, "scope": {"enum": ["user", "author"]}},
+      "additionalProperties": false
+    },
+    "ImageByGalleryPayload": {
+      "type": "object",
+      "description": "Image generator from a gallery id (no scope)",
+      "required": ["gallery"],
+      "properties": {"gallery": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "GeneratorForm": {
+      "type": "object",
+      "description": "POST /studio/generators/generator/new (form fields, observed). generator_configuration is the JSON payload, which must match the type.",
+      "required": ["generator_title", "generator_type", "generator_configuration"],
+      "properties": {
+        "generator_title": {"type": "string"},
+        "generator_description": {"type": "string"},
+        "generator_type": {"enum": ["string", "number", "article", "image", "block", "template"]},
+        "generator_is_public": {"enum": ["0", "1", 0, 1]},
+        "generator_tags": {"$ref": "#/$defs/tagList"},
+        "generator_configuration": {
+          "description": "The payload (an object, or the same as a JSON string)",
+          "anyOf": [
+            {"type": "string", "contentMediaType": "application/json"},
+            {"$ref": "#/$defs/StringPayload"},
+            {"$ref": "#/$defs/NumberPayload"},
+            {"$ref": "#/$defs/ArticleByTypePayload"},
+            {"$ref": "#/$defs/ByTagPayload"},
+            {"$ref": "#/$defs/ImageByGalleryPayload"}
+          ]
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"generator_type": {"const": "string"}, "generator_configuration": {"type": "object"}}, "required": ["generator_configuration"]}, "then": {"properties": {"generator_configuration": {"$ref": "#/$defs/StringPayload"}}}},
+        {"if": {"properties": {"generator_type": {"const": "number"}, "generator_configuration": {"type": "object"}}, "required": ["generator_configuration"]}, "then": {"properties": {"generator_configuration": {"$ref": "#/$defs/NumberPayload"}}}},
+        {"if": {"properties": {"generator_type": {"const": "article"}, "generator_configuration": {"type": "object"}}, "required": ["generator_configuration"]}, "then": {"properties": {"generator_configuration": {"oneOf": [{"$ref": "#/$defs/ArticleByTypePayload"}, {"$ref": "#/$defs/ByTagPayload"}]}}}},
+        {"if": {"properties": {"generator_type": {"const": "image"}, "generator_configuration": {"type": "object"}}, "required": ["generator_configuration"]}, "then": {"properties": {"generator_configuration": {"oneOf": [{"$ref": "#/$defs/ByTagPayload"}, {"$ref": "#/$defs/ImageByGalleryPayload"}]}}}},
+        {"if": {"properties": {"generator_type": {"enum": ["block", "template"]}, "generator_configuration": {"type": "object"}}, "required": ["generator_configuration"]}, "then": {"properties": {"generator_configuration": {"$ref": "#/$defs/ByTagPayload"}}}}
+      ]
+    },
+    "Generator": {
+      "type": "object",
+      "description": "Boromir GET generator record (not observed; inferred from the form). The slug is what [generator:SLUG] uses.",
+      "properties": {
+        "id": {"type": ["string", "integer"]},
+        "title": {"type": "string"},
+        "slug": {"$ref": "#/$defs/slug"},
+        "description": {"type": ["string", "null"]},
+        "type": {"enum": ["string", "number", "article", "image", "block", "template"]},
+        "state": {"enum": ["public", "private"]},
+        "tags": {"type": ["string", "null"]},
+        "configuration": {"type": ["string", "object"]},
+        "entityClass": {"type": "string"}
+      }
+    },
+
+    "RouterMapPayload": {
+      "type": "object",
+      "description": "Generator or Template router: maps each value of one input variable to a generator/template slug. Guide: {\"gender\": {\"male\": \"greek-name-male\", \"female\": \"greek-name-female\"}} used as [router:greek-names-router|{\"gender\":\"character_gender\"}|result].",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": {"type": "object", "additionalProperties": {"$ref": "#/$defs/slug"}}
+    },
+    "TransformerPayload": {
+      "type": "object",
+      "description": "Transformer router: prints a value chosen by the input. Guide: {\"transformer\": {\"male\": \"his\", \"female\": \"her\"}} used as [router:possessive-transformer|{\"transformer\":\"character_gender\"}].",
+      "required": ["transformer"],
+      "properties": {"transformer": {"type": "object", "additionalProperties": {"type": "string"}}},
+      "additionalProperties": false
+    },
+    "RouterForm": {
+      "type": "object",
+      "description": "The Routers tab form (observed fields)",
+      "required": ["router_title", "router_type", "router_configuration"],
+      "properties": {
+        "router_title": {"type": "string"},
+        "router_description": {"type": "string"},
+        "router_type": {"enum": ["generator", "template", "transformer"]},
+        "router_tags": {"$ref": "#/$defs/tagList"},
+        "router_configuration": {"anyOf": [{"type": "string", "contentMediaType": "application/json"}, {"$ref": "#/$defs/RouterMapPayload"}, {"$ref": "#/$defs/TransformerPayload"}]}
+      },
+      "if": {"properties": {"router_type": {"const": "transformer"}, "router_configuration": {"type": "object"}}, "required": ["router_configuration"]},
+      "then": {"properties": {"router_configuration": {"$ref": "#/$defs/TransformerPayload"}}}
+    },
+
+    "GeneratorTemplate": {
+      "type": "object",
+      "description": "A random-generator template (Templates tab). Simple templates have one content field and can be nested with [template:SLUG]; article templates look like articles and can be turned into real articles. Content is BBCode using the tags in #/$defs/generatorBBCode.",
+      "required": ["title", "kind"],
+      "properties": {
+        "title": {"type": "string"},
+        "slug": {"$ref": "#/$defs/slug"},
+        "kind": {"enum": ["simple", "article"]},
+        "description": {"type": "string"},
+        "tags": {"$ref": "#/$defs/tagList"},
+        "state": {"enum": ["public", "private"]},
+        "content": {"type": "string", "description": "Simple template body"},
+        "articleType": {"$ref": "#/$defs/articleTemplateType", "description": "Article templates: the template type of the article it produces"},
+        "fields": {"type": "object", "description": "Article templates: article field -> BBCode (shape unobserved)", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "generatorBBCode": {
+      "description": "Random-generator BBCode (World Anvil's guide, 2026-11-28). Not a JSON value; documented here for linting template content.",
+      "type": "string",
+      "examples": [
+        "[generator:SLUG]",
+        "[generator:SLUG|{\"align\":\"left\",\"width\":\"150\"}|var_name]",
+        "[router:SLUG|{\"internal\":\"source_var\"}|var_name]",
+        "[template:SLUG]",
+        "[genvar:var_name]",
+        "[gendice:2d20+2|var_name]",
+        "[gendice:4d6-L]",
+        "[gendice:1d20-1d6+2]",
+        "[check:empty|var_name]shown only when var_name is empty[/check]",
+        "[check:exists|var_name]shown only when var_name is set[/check]",
+        "[gensetvar:{\"hero_name\":\"George of the Jungle\"}]"
+      ],
+      "x-generator-parameters": {
+        "image": {"width": "number (px)", "align": "left|right|center"},
+        "link": {"title": "string (display article title)"},
+        "text": {"print": "string (alternative printed value)", "capitalize": "true (capitalize first letter)"}
+      }
+    },
+
+    "articleTemplateType": {
+      "description": "Article template types (the Article Templates Studio select, observed)",
+      "enum": ["article", "person", "condition", "document", "ethnicity", "formation", "location", "item", "language", "landmark", "law", "organization", "material", "militaryConflict", "myth", "profession", "ritual", "plot", "rank", "report", "settlement", "species", "spell", "technology", "vehicle"]
+    },
+    "CustomArticleTemplateForm": {
+      "type": "object",
+      "description": "POST /studio/article/new (observed fields). Prompts, tags and layout are edited after creation (not observed).",
+      "required": ["contentbundle_customarticletemplate[name]", "contentbundle_customarticletemplate[relatedTemplateType]"],
+      "properties": {
+        "contentbundle_customarticletemplate[name]": {"type": "string"},
+        "contentbundle_customarticletemplate[relatedTemplateType]": {"$ref": "#/$defs/articleTemplateType"},
+        "contentbundle_customarticletemplate[description]": {"type": "string"},
+        "contentbundle_customarticletemplate[_token]": {"type": "string"}
+      }
+    },
+    "CustomArticleTemplate": {
+      "type": "object",
+      "description": "Boromir custom_article_template record (not observed; inferred). Articles made from it link back via customArticleTemplate on the article record.",
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "title": {"type": "string"},
+        "relatedTemplateType": {"$ref": "#/$defs/articleTemplateType"},
+        "description": {"type": ["string", "null"]},
+        "entityClass": {"type": "string"}
+      }
+    },
+
+    "MapPinForm": {
+      "type": "object",
+      "description": "POST /world/pin/new (mapbundle_markertype[...] fields, observed). A Map Pin is a custom marker type (Boromir markertype).",
+      "required": ["mapbundle_markertype[name]", "mapbundle_markertype[pin]"],
+      "properties": {
+        "mapbundle_markertype[name]": {"type": "string"},
+        "mapbundle_markertype[pin]": {"type": "string", "pattern": "^[0-9]+$", "description": "Image id (world gallery or a fresh upload)"},
+        "mapbundle_markertype[shadow]": {"type": "string", "pattern": "^[0-9]*$", "description": "Optional shadow image id"},
+        "mapbundle_markertype[iconAnchorX]": {"type": "string", "pattern": "^-?[0-9]*$", "description": "Pixel where the pin meets the map"},
+        "mapbundle_markertype[iconAnchorY]": {"type": "string", "pattern": "^-?[0-9]*$"},
+        "mapbundle_markertype[popupAnchorX]": {"type": "string", "pattern": "^-?[0-9]*$"},
+        "mapbundle_markertype[popupAnchorY]": {"type": "string", "pattern": "^-?[0-9]*$"},
+        "mapbundle_markertype[className]": {"type": "string", "maxLength": 50},
+        "mapbundle_markertype[theme]": {"type": "string", "default": "base"},
+        "mapbundle_markertype[tags]": {"$ref": "#/$defs/tagList"},
+        "mapbundle_markertype[world]": {"type": "string", "description": "World uuid, or empty for all your worlds"},
+        "mapbundle_markertype[_token]": {"type": "string"}
+      }
+    },
+
+    "BoardForm": {
+      "type": "object",
+      "description": "POST /world/board/new (observed fields). Category boards hold boards; thread boards hold posts. The play-by-post toggles add an out-of-character field, a dice roller and GM instructions.",
+      "required": ["title", "type"],
+      "properties": {
+        "title": {"type": "string"},
+        "parent": {"type": "string", "description": "Parent board id; empty = top level"},
+        "description": {"type": "string"},
+        "state": {"enum": ["public", "private"]},
+        "type": {"enum": ["category", "thread"]},
+        "ooc": {"enum": ["1", "0"]},
+        "dice": {"enum": ["1", "0"]},
+        "instructions": {"enum": ["1", "0"]},
+        "notify": {"type": "boolean", "description": "Notify world followers"}
+      }
+    },
+    "Board": {
+      "type": "object",
+      "description": "Boromir GET board record (not observed; inferred from the form)",
+      "properties": {
+        "id": {"type": ["string", "integer"]},
+        "title": {"type": "string"},
+        "description": {"type": ["string", "null"]},
+        "state": {"enum": ["public", "private"]},
+        "type": {"enum": ["category", "thread"]},
+        "parent": {"type": ["object", "string", "null"]},
+        "entityClass": {"type": "string"}
+      }
+    }
+  }
+}

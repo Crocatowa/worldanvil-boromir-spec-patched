@@ -1,0 +1,192 @@
+# World Anvil Boromir API: Interactive Tables (undocumented endpoints)
+# Reverse-engineered 2026-11-27 from live read-only probes and one private create/update/delete test, plus the 36
+# tables in the Tabula Rasa ver. 5E world. Not part of World Anvil's published spec
+# (https://wa-cdn.nyc3.cdn.digitaloceanspaces.com/assets/prod/boromir-documentation/swagger/openapi.yml) or the
+# community-patched one (github.com/Crocatowa/worldanvil-boromir-spec-patched). Field notes say "observed" where only
+# real responses back them; World Anvil may change these endpoints without notice.
+openapi: "3.0.3"
+info:
+  title: World Anvil Boromir API - Interactive Tables (unofficial)
+  version: 2.0.0-boromir-itable-2026-11-27
+servers:
+  - url: https://www.worldanvil.com/api/external/boromir
+security:
+  - ApplicationKey: []
+    UserAuthenticationToken: []
+paths:
+  /interactive_table:
+    get:
+      operationId: readInteractiveTable
+      summary: One Interactive Table, with its rows in `payload`
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, required: false, schema: {type: integer, enum: [-1, 0, 1, 2, 3]}}
+      responses:
+        "200": {description: The table, content: {application/json: {schema: {$ref: "#/components/schemas/InteractiveTable"}}}}
+        "404": {description: 'No such table: {"success":"false","error":"resource_not_found","trace":null}'}
+    put:
+      operationId: createInteractiveTable
+      summary: Create a table (observed working 2026-11-27)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/InteractiveTableCreate"}}}
+      responses:
+        "200": {description: "The new table (its id is the [itable:ID] embed id)", content: {application/json: {schema: {$ref: "#/components/schemas/InteractiveTableRef"}}}}
+    patch:
+      operationId: updateInteractiveTable
+      summary: Update a table in place; the id (and so every [itable:ID] embed) is kept
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/InteractiveTableUpdate"}}}
+      responses:
+        "200": {description: 'The updated table, with "success": true', content: {application/json: {schema: {$ref: "#/components/schemas/InteractiveTableRef"}}}}
+    delete:
+      operationId: deleteInteractiveTable
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: '{"success": true}'}
+  /world/interactive_tables:
+    post:
+      operationId: listWorldInteractiveTables
+      summary: The world's tables (refs, no payload), 100 per page
+      parameters:
+        - {name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                limit: {type: integer, minimum: 1, maximum: 100, example: 100}
+                offset: {type: integer, minimum: 0, example: 0}
+      responses:
+        "200":
+          description: '{"success": true, "entities": [...]}; an empty page ends the list'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: boolean}
+                  entities: {type: array, items: {$ref: "#/components/schemas/InteractiveTableRef"}}
+components:
+  securitySchemes:
+    ApplicationKey: {type: apiKey, in: header, name: x-application-key}
+    UserAuthenticationToken: {type: apiKey, in: header, name: x-auth-token}
+  schemas:
+    WaDateEnvelope:
+      type: object
+      nullable: true
+      properties:
+        date: {type: string, description: "PHP 'Y-m-d H:i:s.u', e.g. 2026-11-27 02:01:27.000000 (not ISO-8601)"}
+        timezone_type: {type: integer}
+        timezone: {type: string, example: Europe/London}
+    EntityRef:
+      type: object
+      properties:
+        id: {type: string}
+        title: {type: string}
+        slug: {type: string, nullable: true}
+        state: {type: string, nullable: true}
+        entityClass: {type: string}
+        url: {type: string, nullable: true}
+    InteractiveTableRef:
+      type: object
+      properties:
+        id: {type: string, format: uuid, description: "The id used in the BBCode embed [itable:ID]"}
+        title: {type: string}
+        slug: {type: string, nullable: true}
+        state: {type: string, enum: [public, private]}
+        isWip: {type: boolean, nullable: true}
+        isDraft: {type: boolean, nullable: true}
+        entityClass: {type: string, enum: [Inttable]}
+        icon: {type: string, example: fas fa-table}
+        url: {type: string, nullable: true, description: Always null (observed)}
+        subscribergroups: {type: array, items: {$ref: "#/components/schemas/EntityRef"}}
+        folderId: {description: 'uuid string, or -1 (integer) on a fresh PUT response', oneOf: [{type: string}, {type: integer}]}
+        tags: {type: string, nullable: true}
+        updateDate: {$ref: "#/components/schemas/WaDateEnvelope"}
+        success: {type: boolean, description: Present on GET and PATCH responses}
+    InteractiveTable:
+      allOf:
+        - $ref: "#/components/schemas/InteractiveTableRef"
+        - type: object
+          properties:
+            description: {type: string, nullable: true, description: BBCode shown above the table when options.showDescription is true}
+            payload: {type: string, description: "A JSON-encoded string; decoded it matches InteractiveTablePayload"}
+            creationDate: {$ref: "#/components/schemas/WaDateEnvelope"}
+            author: {$ref: "#/components/schemas/EntityRef"}
+            world: {$ref: "#/components/schemas/EntityRef"}
+            isEditable: {type: boolean}
+    InteractiveTableCreate:
+      type: object
+      required: [title, world, payload]
+      properties:
+        title: {type: string}
+        world: {type: object, required: [id], properties: {id: {type: string, format: uuid}}}
+        state: {type: string, enum: [public, private], default: public}
+        description: {type: string}
+        payload: {type: string, description: "JSON-encoded InteractiveTablePayload (send it as a string, not an object)"}
+        folderId: {type: string, description: Optional folder uuid (not yet tested)}
+    InteractiveTableUpdate:
+      type: object
+      properties:
+        title: {type: string}
+        state: {type: string, enum: [public, private]}
+        description: {type: string}
+        payload: {type: string, description: JSON-encoded InteractiveTablePayload; replaces every row}
+    InteractiveTablePayload:
+      description: What `payload` decodes to (the website's table editor, "thales").
+      type: object
+      required: [options, columns, rows]
+      properties:
+        options:
+          type: object
+          properties:
+            showTitle: {type: boolean, default: true}
+            rollable: {type: boolean, default: true, description: Shows the Roll button}
+            search: {type: boolean, default: true}
+            maxSize: {type: integer, default: 0, description: 0 = no limit (observed)}
+            showHeaderRow: {type: boolean, default: true}
+            affixHeaderRow: {type: boolean, default: false}
+            showDescription: {type: boolean, default: false}
+        columns:
+          type: array
+          items: {$ref: "#/components/schemas/InteractiveTableColumn"}
+        rows:
+          type: array
+          items: {$ref: "#/components/schemas/InteractiveTableRow"}
+    InteractiveTableColumn:
+      type: object
+      required: [_id, title, accessor, type]
+      properties:
+        _id: {type: string, example: thales_column_zhg4qwahx, description: Same value as accessor}
+        accessor: {type: string, description: The key each row uses for this column's cell}
+        header: {type: boolean, default: true}
+        title: {type: string, description: Column heading}
+        width: {type: integer, description: Pixels, example: 176}
+        order: {type: integer, description: 'Observed 1 on every column; the array order sets the display order'}
+        type: {type: string, enum: [text, roll], description: "text: string cells; roll: cells are RollRange"}
+        sort: {type: boolean}
+        sortDir: {type: string, enum: [asc, desc]}
+        hidden: {type: boolean, default: false}
+    InteractiveTableRow:
+      type: object
+      required: [_id]
+      properties:
+        _id: {type: string, example: thales_row_ugr9qiujm}
+        _order: {type: integer, description: Optional (absent on most rows observed); the array order is the row order}
+      additionalProperties:
+        description: One cell per column accessor; a string for a text column, a RollRange for a roll column
+        oneOf:
+          - type: string
+          - $ref: "#/components/schemas/RollRange"
+    RollRange:
+      type: object
+      description: A roll-column cell, the die results the row covers
+      properties:
+        min: {type: integer, example: 1}
+        max: {type: integer, nullable: true, description: null for a single result}

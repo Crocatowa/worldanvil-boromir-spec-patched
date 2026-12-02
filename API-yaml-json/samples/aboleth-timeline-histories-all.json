@@ -1,0 +1,167 @@
+{
+ "success": true,
+ "entities": [
+  {
+   "id": "89b1f494-66b7-4c85-9d16-da126f6a82a1",
+   "title": "Absalom III seals Saint Gerald's sworn deposition \"on the saint's provenance,\" the Pruitt…",
+   "slug": null,
+   "state": "public",
+   "isWip": null,
+   "isDraft": null,
+   "entityClass": "HistoricalEntry",
+   "icon": "fa-solid fa-calendar-lines-pen",
+   "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/h/89b1f494-66b7-4c85-9d16-da126f6a82a1",
+   "subscribergroups": [],
+   "folderId": "-1",
+   "tags": null,
+   "updateDate": {
+    "date": "2026-11-25 22:03:10.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   },
+   "significance": 2,
+   "year": "1199",
+   "month": null,
+   "day": null,
+   "hour": null,
+   "seconds": null,
+   "minute": null,
+   "endingYear": null,
+   "endingMonth": null,
+   "endingDay": null,
+   "endingHour": null,
+   "endingSeconds": null,
+   "endingMinute": null,
+   "lane": "{\"00d5b6e8-aa59-4154-b97d-db40ca6f435e\":5}",
+   "backgroundColor": null,
+   "category": null,
+   "type": "historical",
+   "recurrenceUnit": null,
+   "dayOfRecurrence": null,
+   "monthsRecurrence": null,
+   "weekdaysRecurrence": null,
+   "recurrencePeriod": null,
+   "stellarBodyRecurrence": null,
+   "stellarBodyPhase": null,
+   "durationStartDay": null,
+   "durationStartWeekday": null,
+   "durationStartYear": null,
+   "content": "Absalom III seals Saint Gerald's sworn deposition \"on the saint's provenance,\" t",
+   "fullcontent": "",
+   "displayDateName": "1199 CR",
+   "creationDate": {
+    "date": "2026-11-15 16:05:43.000000",
+    "timezone_type": 3,
+    "timezone": "Europe/London"
+   },
+   "meta": null,
+   "likes": null,
+   "world": {
+    "id": "4edf2cd2-6359-45a3-a2d3-5ccc2224be72",
+    "title": "Tabula Rasa",
+    "slug": "tabulas-rasa-dvader",
+    "state": "public",
+    "isWip": null,
+    "isDraft": null,
+    "entityClass": "World",
+    "icon": "fa-solid fa-globe-stand",
+    "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader",
+    "subscribergroups": [
+     {
+      "id": "f2faa6c7-a3a0-415e-b802-b358bc46c065",
+      "title": "Adventurers of Tabulas Rasa Party",
+      "slug": null,
+      "state": null,
+      "entityClass": "SubscriberGroup",
+      "icon": null,
+      "url": null,
+      "subscribergroups": []
+     },
+     {
+      "id": "3a303a60-4a1f-4cf6-b9e4-f80c8cbe965c",
+      "title": "Tabulas Rasa Campaign Players",
+      "slug": null,
+      "state": null,
+      "entityClass": "SubscriberGroup",
+      "icon": null,
+      "url": null,
+      "subscribergroups": []
+     }
+    ],
+    "folderId": "-1",
+    "tags": "isekai,comedy,high fantasy,anime",
+    "updateDate": {
+     "date": "2026-11-28 06:56:57.000000",
+     "timezone_type": 3,
+     "timezone": "Europe/London"
+    }
+   },
+   "recurringAlmanac": null,
+   "author": {
+    "id": "00000000-0000-4000-8000-00000000u5e7",
+    "title": "<user>",
+    "slug": null,
+    "state": null,
+    "isWip": null,
+    "isDraft": null,
+    "entityClass": "User",
+    "icon": "fa-solid fa-user",
+    "url": "https://www.worldanvil.com/~<user>",
+    "subscribergroups": [],
+    "folderId": null,
+    "tags": null,
+    "updateDate": null
+   },
+   "article": null,
+   "location": null,
+   "species": null,
+   "report": null,
+   "militaryConflict": null,
+   "cover": null,
+   "timelines": [
+    {
+     "id": "00d5b6e8-aa59-4154-b97d-db40ca6f435e",
+     "title": "History of Tabula Rasa",
+     "slug": "history-of-tabula-rasa-timeline",
+     "state": "public",
+     "isWip": null,
+     "isDraft": null,
+     "entityClass": "Timeline",
+     "icon": "fa-solid fa-timeline",
+     "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/t2/history-of-tabula-rasa-timeline",
+     "subscribergroups": [],
+     "folderId": "-1",
+     "tags": null,
+     "updateDate": {
+      "date": "2026-11-15 21:10:07.000000",
+      "timezone_type": 3,
+      "timezone": "Europe/London"
+     }
+    },
+    {
+     "id": "3ca3e04d-9266-4227-a13b-880006318f99",
+     "title": "GM Timeline",
+     "slug": "gm-timeline-timeline",
+     "state": "private",
+     "isWip": null,
+     "isDraft": null,
+     "entityClass": "Timeline",
+     "icon": "fa-solid fa-timeline",
+     "url": "https://www.worldanvil.com/w/tabulas-rasa-dvader/t2/gm-timeline-timeline",
+     "subscribergroups": [],
+     "folderId": "-1",
+     "tags": null,
+     "updateDate": {
+      "date": "2026-11-25 22:03:23.000000",
+      "timezone_type": 3,
+      "timezone": "Europe/London"
+     }
+    }
+   ],
+   "displayRange": true,
+   "editURL": "https://www.worldanvil.com/world/timeline/history/89b1f494-66b7-4c85-9d16-da126f6a82a1/edit",
+   "parsedContent": "Absalom III seals Saint Gerald's sworn deposition \"on the saint's provenance,\" t"
+  }
+ ],
+ "filteredEntityCount": 0
+}

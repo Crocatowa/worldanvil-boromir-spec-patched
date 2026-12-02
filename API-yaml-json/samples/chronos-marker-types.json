@@ -1,0 +1,66 @@
+[
+ {
+  "tags": [
+   "alchemist",
+   "alchemy",
+   "potion",
+   "poison",
+   "vial"
+  ],
+  "identifier": "flat_black_alchemist",
+  "_id": "6232238e716fa0000838fdab",
+  "waID": "1767c799-f6c4-4041-ac19-5e669c15e9a4",
+  "name": "Alchemist, Flat Black",
+  "path": "images/markers/flat_black_alchemist.png",
+  "width": 40,
+  "height": 40,
+  "createdAt": "2022-03-16T17:51:10.262Z",
+  "updatedAt": "2022-03-16T17:51:10.262Z",
+  "__v": 0,
+  "id": "6232238e716fa0000838fdab"
+ },
+ {
+  "tags": [
+   "alchemist",
+   "alchemy",
+   "potion",
+   "poison",
+   "vial"
+  ],
+  "identifier": "flat_white_alchemist",
+  "_id": "6232238e716fa0000838fdac",
+  "waID": "94b042b5-9dc0-4768-a15f-94113a6bb070",
+  "name": "Alchemist, Flat White",
+  "path": "images/markers/flat_white_alchemist.png",
+  "width": 40,
+  "height": 40,
+  "createdAt": "2022-03-16T17:51:10.301Z",
+  "updatedAt": "2022-03-16T17:51:10.301Z",
+  "__v": 0,
+  "id": "6232238e716fa0000838fdac"
+ },
+ {
+  "tags": [
+   "animal",
+   "paw print",
+   "beast",
+   "hunting",
+   "tracks",
+   "wildlife",
+   "creature",
+   "lair",
+   "den"
+  ],
+  "identifier": "flat_black_animal",
+  "_id": "6232238e716fa0000838fdad",
+  "waID": "43d8195a-d445-404b-be0e-ab6d95c2dd4a",
+  "name": "Animal, Flat Black",
+  "path": "images/markers/flat_black_animal.png",
+  "width": 40,
+  "height": 40,
+  "createdAt": "2022-03-16T17:51:10.309Z",
+  "updatedAt": "2022-03-16T17:51:10.309Z",
+  "__v": 0,
+  "id": "6232238e716fa0000838fdad"
+ }
+]

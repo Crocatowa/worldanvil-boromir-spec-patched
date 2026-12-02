@@ -1,0 +1,503 @@
+# World Anvil Chronicles (unofficial): Boromir metadata endpoints + the Chronos service that holds the content
+# Reverse-engineered 2026-11-28 from: live Boromir probes (one private scratch chronicle created, read at every granularity,
+# and deleted), the Chronos editor's own traffic on that chronicle, and the public Chronos client bundle
+# (https://script.chronos.docker.worldanvil.com/chronos.js). "observed" = seen in a real response; "bundle" = read from the
+# client code only (field names and HTTP verbs are certain, server-side validation is not).
+#
+# Two layers:
+#   1. Boromir (this API's usual base): /chronicle and /world/chronicles hold only the WA-side record (title, slug, state,
+#      subscriber groups). The official spec comments these routes out; the community-patched spec has them, but its
+#      ref schema says entityClass "Era" and its PATCH body is an empty stub. Observed: entityClass is "Chronicle".
+#   2. Chronos (https://server.chronos.docker.worldanvil.com/api/v1): a separate Node/Mongo service with the timelines,
+#      lanes, events, maps, markers, marker templates, images and calendar. Ids are 24-hex Mongo ObjectIds; each document
+#      also carries `waID`, the matching World Anvil uuid. Auth is `Authorization: Bearer <token>`, issued to the
+#      logged-in editor. NOT for scripted use: it is World Anvil's private backend, not covered by the Boromir
+#      licence, and may change without notice. Documented so our data can be shaped for it and checked against it.
+#
+# Not verified (writes were stopped by the permission check after the create): which fields Boromir PATCH /chronicle
+# accepts. Title punctuation is stripped on create ("ZZ API probe (delete me)" was stored as "ZZ API probe delete me").
+openapi: "3.0.3"
+info:
+  title: World Anvil Chronicles - Boromir metadata and Chronos content (unofficial)
+  version: 2.0.0-boromir-chronicle-2026-11-28
+servers:
+  - url: https://www.worldanvil.com/api/external/boromir
+    description: Boromir (public API, application key + user token)
+  - url: https://server.chronos.docker.worldanvil.com/api/v1
+    description: Chronos (internal chronicle service, bearer token); reference only
+security:
+  - ApplicationKey: []
+    UserAuthenticationToken: []
+tags:
+  - {name: Chronicle (Boromir), description: The World Anvil record of a chronicle}
+  - {name: Chronos, description: 'Chronicle content service. Paths below are relative to the Chronos server; each is marked x-server: chronos'}
+paths:
+  /chronicle:
+    get:
+      tags: [Chronicle (Boromir)]
+      operationId: readChronicle
+      summary: A chronicle's WA record (observed; no timelines, events or maps at any granularity)
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: granularity, in: query, schema: {type: integer, enum: [-1, 0, 1, 2, 3]}, description: '-1 ref; 0 and 1 add creationDate, description; 2 and 3 add almanac, author, world'}
+      responses:
+        "200": {description: The record, content: {application/json: {schema: {$ref: "#/components/schemas/Chronicle"}}}}
+        "404": {description: '{"success":"false","error":"resource_not_found"}'}
+    put:
+      tags: [Chronicle (Boromir)]
+      operationId: createChronicle
+      summary: Create a chronicle (observed 2026-11-28). Chronos creates its document on first open, with setupComplete false
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ChronicleCreate"}}}
+      responses:
+        "200": {description: 'The new ref, with "success": true and isEditable', content: {application/json: {schema: {$ref: "#/components/schemas/ChronicleRef"}}}}
+    patch:
+      tags: [Chronicle (Boromir)]
+      operationId: updateChronicle
+      summary: Update the WA record (fields unverified; the web form edits title, description, state, subscribergroups)
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content: {application/json: {schema: {$ref: "#/components/schemas/ChronicleUpdate"}}}
+      responses:
+        "200": {description: The updated ref, content: {application/json: {schema: {$ref: "#/components/schemas/ChronicleRef"}}}}
+    delete:
+      tags: [Chronicle (Boromir)]
+      operationId: deleteChronicle
+      summary: Delete the chronicle and, per WA's guide, all its timelines, events and maps (observed; a GET afterwards is 404)
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: '{"success":true}'}
+  /world/chronicles:
+    post:
+      tags: [Chronicle (Boromir)]
+      operationId: listChroniclesByWorld
+      summary: The world's chronicles (observed; refs only)
+      parameters:
+        - {name: id, in: query, required: true, description: World id, schema: {type: string, format: uuid}}
+      requestBody:
+        content: {application/json: {schema: {$ref: "#/components/schemas/ListBody"}}}
+      responses:
+        "200":
+          description: '{"success": true, "entities": [...]}'
+          content: {application/json: {schema: {type: object, properties: {success: {type: boolean}, entities: {type: array, items: {$ref: "#/components/schemas/ChronicleRef"}}}}}}
+
+  # ---------------------------------------------------------------- Chronos (x-server: chronos; bearer token)
+  /chronicle/{waID}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosReadChronicle
+      summary: The chronicle document, looked up by its WA uuid (observed). Includes timelines, mapMarkers, markerTemplates
+      parameters: [{$ref: "#/components/parameters/waID"}]
+      responses:
+        "200": {description: The document, content: {application/json: {schema: {$ref: "#/components/schemas/ChronosChronicle"}}}}
+  /chronicle/{id}:
+    patch:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateChronicle
+      summary: Save chronicle settings (bundle). The setup wizard sends the same body with setupComplete true
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody:
+        content: {application/json: {schema: {$ref: "#/components/schemas/ChronosChronicleUpdate"}}}
+      responses:
+        "200": {description: The updated document}
+  /timeline/new:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCreateTimeline
+      summary: Add a timeline (bundle). The wizard creates "Default Timeline" (order 0)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [worldID, chronicleID, timeline]
+              properties:
+                worldID: {type: string, description: Chronos world _id}
+                chronicleID: {type: string, description: Chronos chronicle _id}
+                timeline: {$ref: "#/components/schemas/ChronosTimelineInput"}
+      responses:
+        "200": {description: The timeline, content: {application/json: {schema: {$ref: "#/components/schemas/ChronosTimeline"}}}}
+  /timeline/{id}:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateTimeline
+      summary: Update a timeline; the whole object is sent (bundle; note POST, not PUT)
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosTimeline"}}}}
+      responses: {"200": {description: The timeline}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteTimeline
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /event/chronicle/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListEvents
+      summary: Every event in the chronicle (observed; [] when empty)
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses:
+        "200": {description: Events, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosEvent"}}}}}
+  /event/new:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCreateEvent
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosEventInput"}}}}
+      responses: {"200": {description: The event, content: {application/json: {schema: {$ref: "#/components/schemas/ChronosEvent"}}}}}
+  /event/{id}:
+    put:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateEvent
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosEventInput"}}}}
+      responses: {"200": {description: The event}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteEvent
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /event/copy:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCopyEvent
+      requestBody: {content: {application/json: {schema: {type: object, properties: {eventID: {type: string}}}}}}
+      responses: {"200": {description: The copy}}
+  /event/delete:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteEvents
+      summary: Bulk delete
+      requestBody: {content: {application/json: {schema: {type: object, properties: {eventIDs: {type: array, items: {type: string}}}}}}}
+      responses: {"200": {description: Deleted}}
+  /event/move:
+    patch:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosMoveEvents
+      summary: Move events to another timeline
+      requestBody: {content: {application/json: {schema: {type: object, properties: {timelineID: {type: string}, eventIDs: {type: array, items: {type: string}}}}}}}
+      responses: {"200": {description: Moved}}
+  /event/types:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosEventTypes
+      summary: The global event types (observed; no auth needed). An event's `category` holds one type's _id
+      security: []
+      responses: {"200": {description: Types, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosEventType"}}}}}}
+  /map/chronicle/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListMaps
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Maps, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosMap"}}}}}}
+  /map/world/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListWorldMaps
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Maps from every chronicle in the world}}
+  /map/:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCreateMap
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosMapInput"}}}}
+      responses: {"200": {description: The map}}
+  /map/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosReadMap
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: The map, content: {application/json: {schema: {$ref: "#/components/schemas/ChronosMap"}}}}}
+    put:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateMap
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosMapInput"}}}}
+      responses: {"200": {description: The map}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteMap
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /markers/chronicle/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListMarkersByChronicle
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Markers, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosMarker"}}}}}}
+  /markers/map/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListMarkersByMap
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Markers}}
+  /markers:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCreateMarker
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosMarkerInput"}}}}
+      responses: {"200": {description: The marker}}
+  /markers/{id}:
+    put:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateMarker
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosMarkerInput"}}}}
+      responses: {"200": {description: The marker}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteMarker
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /markers/types:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosMarkerTypes
+      summary: Built-in pin images (observed; no auth)
+      security: []
+      responses: {"200": {description: Types, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosMarkerType"}}}}}}
+  /markers/templates/world/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListMarkerTemplates
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Marker templates (reusable marker styles)}}
+  /markers/templates/new:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosCreateMarkerTemplate
+      requestBody: {content: {application/json: {schema: {type: object, properties: {template: {$ref: "#/components/schemas/ChronosMarkerTemplate"}}}}}}
+      responses: {"200": {description: The template}}
+  /markers/templates/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosReadMarkerTemplate
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: The template}}
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateMarkerTemplate
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {type: object, properties: {template: {$ref: "#/components/schemas/ChronosMarkerTemplate"}}}}}}
+      responses: {"200": {description: The template}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteMarkerTemplate
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /image/chronicle/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListImages
+      summary: Images uploaded into the chronicle (observed; Chronos cannot use the WA gallery)
+      security: []
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Images, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ChronosImage"}}}}}}
+  /image/world/{id}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosListWorldImages
+      security: []
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Images}}
+  /image/upload:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUploadImage
+      summary: 'multipart/form-data: name, imageType (map|cover|image), world, chronicle, waUser, images (the file)'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: {type: string}
+                imageType: {type: string, enum: [map, cover, image]}
+                world: {type: string}
+                chronicle: {type: string}
+                waUser: {type: string, format: uuid}
+                images: {type: string, format: binary}
+      responses: {"200": {description: 'An array; [0]._id is the new image'}}
+  /image/{id}:
+    put:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateImage
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {multipart/form-data: {schema: {type: object}}}}
+      responses: {"200": {description: The image}}
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteImage
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      responses: {"200": {description: Deleted}}
+  /image:
+    delete:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosDeleteImages
+      summary: Bulk delete (JSON body)
+      requestBody: {content: {application/json: {schema: {type: object}}}}
+      responses: {"200": {description: Deleted}}
+  /calendar/{id}:
+    put:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosUpdateCalendar
+      parameters: [{$ref: "#/components/parameters/mongoId"}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/ChronosCalendar"}}}}
+      responses: {"200": {description: The calendar}}
+  /articles/{waID}:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosReadArticle
+      parameters: [{$ref: "#/components/parameters/waID"}]
+      responses: {"200": {description: A WA article, as a LinkedArticle}}
+  /articles/search:
+    post:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosSearchArticles
+      parameters: [{name: term, in: query, required: true, schema: {type: string}}]
+      requestBody: {content: {application/json: {schema: {type: object, properties: {worldID: {type: string}}}}}}
+      responses: {"200": {description: Matching articles}}
+  /world/{id}/subgroups:
+    get:
+      tags: [Chronos]
+      x-server: chronos
+      operationId: chronosSubscriberGroups
+      parameters: [{name: id, in: path, required: true, description: WA world uuid, schema: {type: string}}]
+      responses: {"200": {description: 'The world''s subscriber groups ({_id, waID, name})'}}
+components:
+  securitySchemes:
+    ApplicationKey: {type: apiKey, in: header, name: x-application-key}
+    UserAuthenticationToken: {type: apiKey, in: header, name: x-auth-token}
+    ChronosBearer: {type: http, scheme: bearer}
+  parameters:
+    mongoId: {name: id, in: path, required: true, description: A Chronos document _id (24 hex characters), schema: {type: string, pattern: "^[0-9a-f]{24}$"}}
+    waID: {name: waID, in: path, required: true, description: The World Anvil uuid, schema: {type: string, format: uuid}}
+  schemas:
+    ListBody:
+      type: object
+      properties:
+        limit: {type: integer, minimum: 1, maximum: 100}
+        offset: {type: integer, minimum: 0}
+    WaDateEnvelope:
+      type: object
+      nullable: true
+      properties:
+        date: {type: string, description: "PHP 'Y-m-d H:i:s.u' (not ISO-8601)"}
+        timezone_type: {type: integer}
+        timezone: {type: string}
+    ChronicleRef:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string, description: Punctuation such as ( ) is stripped on create (observed)}
+        slug: {type: string, description: 'title slug + "-chronicle", e.g. zz-api-probe-delete-me-chronicle'}
+        state: {type: string, enum: [public, private]}
+        isWip: {type: boolean, nullable: true}
+        isDraft: {type: boolean, nullable: true}
+        entityClass: {type: string, enum: [Chronicle]}
+        icon: {type: string, example: fa-solid fa-hourglass}
+        url: {type: string, description: "https://www.worldanvil.com/w/<world slug>/chronicle/<slug> (the viewer and the editor)"}
+        subscribergroups: {type: array, items: {type: object}}
+        folderId: {description: '-1 (integer) on the PUT response, "-1" (string) on reads', oneOf: [{type: string}, {type: integer}]}
+        tags: {type: string, nullable: true}
+        updateDate: {$ref: "#/components/schemas/WaDateEnvelope"}
+        isEditable: {type: boolean}
+        success: {type: boolean}
+    Chronicle:
+      allOf:
+        - $ref: "#/components/schemas/ChronicleRef"
+        - type: object
+          properties:
+            description: {type: string, nullable: true}
+            creationDate: {$ref: "#/components/schemas/WaDateEnvelope"}
+            almanac: {nullable: true, description: granularity 2+}
+            author: {type: object, description: granularity 2+ (User ref)}
+            world: {type: object, description: granularity 2+ (World ref)}
+    ChronicleCreate:
+      type: object
+      required: [title, world]
+      properties:
+        title: {type: string}
+        world: {type: object, required: [id], properties: {id: {type: string, format: uuid}}}
+        state: {type: string, enum: [public, private], description: Accepted on create (observed with private)}
+        description: {type: string, description: BBCode; untested on create}
+    ChronicleUpdate:
+      type: object
+      description: Unverified. These are the fields of WA's own form (timelinebundle_chronicle) and of the ref.
+      properties:
+        title: {type: string}
+        description: {type: string}
+        state: {type: string, enum: [public, private]}
+        subscribergroups: {type: array, items: {type: object, properties: {id: {type: string, format: uuid}}}}
+        tags: {type: string}
+    ChronosChronicle:
+      $ref: "chronicle.schema.json#/$defs/ChronosChronicle"
+    ChronosChronicleUpdate:
+      $ref: "chronicle.schema.json#/$defs/ChronosChronicleUpdate"
+    ChronosTimelineInput:
+      $ref: "chronicle.schema.json#/$defs/ChronosTimelineInput"
+    ChronosTimeline:
+      $ref: "chronicle.schema.json#/$defs/ChronosTimeline"
+    ChronosEventInput:
+      $ref: "chronicle.schema.json#/$defs/ChronosEventInput"
+    ChronosEvent:
+      $ref: "chronicle.schema.json#/$defs/ChronosEvent"
+    ChronosEventType:
+      $ref: "chronicle.schema.json#/$defs/ChronosEventType"
+    ChronosMapInput:
+      $ref: "chronicle.schema.json#/$defs/ChronosMapInput"
+    ChronosMap:
+      $ref: "chronicle.schema.json#/$defs/ChronosMap"
+    ChronosMarkerInput:
+      $ref: "chronicle.schema.json#/$defs/ChronosMarkerInput"
+    ChronosMarker:
+      $ref: "chronicle.schema.json#/$defs/ChronosMarker"
+    ChronosMarkerTemplate:
+      $ref: "chronicle.schema.json#/$defs/ChronosMarkerTemplate"
+    ChronosMarkerType:
+      $ref: "chronicle.schema.json#/$defs/ChronosMarkerType"
+    ChronosImage:
+      $ref: "chronicle.schema.json#/$defs/ChronosImage"
+    ChronosCalendar:
+      $ref: "chronicle.schema.json#/$defs/ChronosCalendar"

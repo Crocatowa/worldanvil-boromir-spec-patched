@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/tabula-rasa/wa-api/content-tree.schema.json",
+  "title": "World Anvil Content Tree (Orgchart, unofficial)",
+  "description": "The root schema is a portable tree: the Boromir record plus its items as the editor page lists them (each item has an id, a title, an optional linked article, a parent and a position). Reverse-engineered read-only 2026-11-28. Companion: content-tree.openapi.yml.",
+  "type": "object",
+  "required": ["record", "items"],
+  "properties": {
+    "record": {"$ref": "#/$defs/Orgchart"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/OrgchartItem"}}
+  },
+  "$defs": {
+    "waDate": {
+      "type": ["object", "null"],
+      "properties": {"date": {"type": "string"}, "timezone_type": {"type": "integer"}, "timezone": {"type": "string"}}
+    },
+    "OrgchartRef": {
+      "type": "object",
+      "required": ["id", "title", "entityClass"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "title": {"type": "string"},
+        "slug": {"type": ["string", "null"]},
+        "state": {"enum": ["public", "private", null]},
+        "isWip": {"type": ["boolean", "null"]},
+        "isDraft": {"type": ["boolean", "null"]},
+        "entityClass": {"const": "Orgchart"},
+        "icon": {"type": ["string", "null"]},
+        "url": {"type": ["string", "null"], "description": "https://www.worldanvil.com/world/orgchart/<id>/edit"},
+        "subscribergroups": {"type": "array"},
+        "folderId": {"type": ["string", "integer"]},
+        "tags": {"type": ["string", "null"]},
+        "updateDate": {"$ref": "#/$defs/waDate"}
+      }
+    },
+    "Orgchart": {
+      "allOf": [{"$ref": "#/$defs/OrgchartRef"}],
+      "properties": {
+        "description": {"type": ["string", "null"]},
+        "creationDate": {"$ref": "#/$defs/waDate"},
+        "author": {"type": "object"},
+        "world": {"type": "object"},
+        "isEditable": {"type": "boolean"},
+        "success": {"type": "boolean"}
+      }
+    },
+    "OrgchartItem": {
+      "type": "object",
+      "description": "One tree node, as the editor page renders it: <li id=ITEM_ID> with its children nested in a <ul>.",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "title": {"type": "string", "description": "Defaults to the linked article's title"},
+        "article": {"type": ["string", "null"], "format": "uuid", "description": "Linked article id (any template), or none for a heading node"},
+        "parent": {"type": ["string", "null"], "format": "uuid", "description": "Parent item id; null for a top-level node"},
+        "position": {"type": ["integer", "null"], "description": "Order among siblings"},
+        "description": {"type": ["string", "null"]},
+        "cover": {"type": ["integer", "null"], "description": "Image id from the world gallery"},
+        "state": {"enum": ["public", "private"]},
+        "subscribergroups": {"type": "array", "items": {"type": "string", "format": "uuid"}}
+      }
+    },
+    "OrgchartItemForm": {
+      "type": "object",
+      "description": "The website's new-item and edit-item form (chartbundle_orgchart[...] fields). CSRF-protected; reference only.",
+      "properties": {
+        "chartbundle_orgchart[article]": {"type": "string", "description": "article uuid or empty"},
+        "chartbundle_orgchart[parent]": {"type": "string", "description": "item uuid or empty"},
+        "chartbundle_orgchart[title]": {"type": "string"},
+        "chartbundle_orgchart[description]": {"type": "string"},
+        "chartbundle_orgchart[position]": {"type": "string", "pattern": "^-?[0-9]*$"},
+        "chartbundle_orgchart[cover]": {"type": "string", "description": "image id or empty"},
+        "chartbundle_orgchart[state]": {"enum": ["public", "private"]},
+        "chartbundle_orgchart[subscribergroups][]": {"type": "array", "items": {"type": "string"}},
+        "chartbundle_orgchart[_token]": {"type": "string"}
+      }
+    }
+  }
+}
