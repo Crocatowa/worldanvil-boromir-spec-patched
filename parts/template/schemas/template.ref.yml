@@ -1,0 +1,158 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator Template Reference Schema
+description: Shape of a Random Generator Template from `GET /template` (granularity 3). Fields are the union observed across live-probe captures (2026-12-01). Keys that were null in every sample have no
+  declared type and are allowed through `additionalProperties`.
+properties:
+  buttonTitle:
+    type: string
+    nullable: true
+  creationDate:
+    $ref: ../../schemas/date-envelope.yml
+  description:
+    type: string
+  entityClass:
+    type: string
+  entityType:
+    type: string
+  genre:
+    type: string
+    nullable: true
+  id:
+    type: string
+  folderId:
+    type: string
+    format: uuid
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  icon:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  notes:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  presentationTitle:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  publicCategory:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  publicationDate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  renders:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionCredits:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionExcerpt:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionFootnotes:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionFullfooter:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionSidebarBottom:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionSidebarTop:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionSidepanelBottom:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionSidepanelTop:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionSubheading:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionTags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  sectionWarmup:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  state:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  tags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  upvotes:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  url:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  views:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  warning:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  isEditable:
+    type: boolean
+  isFeatured:
+    type: boolean
+  isPublic:
+    type: boolean
+  isPublished:
+    type: boolean
+  sectionTitle:
+    type: string
+  slug:
+    type: string
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  title:
+    type: string
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+  user:
+    type: object
+    additionalProperties: true
+  success:
+    type: boolean
+additionalProperties: true

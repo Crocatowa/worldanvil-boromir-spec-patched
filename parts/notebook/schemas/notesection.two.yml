@@ -42,14 +42,29 @@ properties:
   isSelected: 
     type: integer
     format: int32
-  notes:
-    type: array
-    items:
-      $ref: 'note.ref.yml'
   notebook:
     $ref: 'notebook.ref.yml'
   author:
     $ref: '../../user/schemas/user.ref.yml'
+  editor:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
+  folderId:
+    type: string
+    format: uuid
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
   isEditable: 
     type: boolean
     readOnly: true

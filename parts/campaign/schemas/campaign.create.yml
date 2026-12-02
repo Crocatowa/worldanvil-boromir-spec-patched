@@ -1,0 +1,31 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Campaign - Create
+description: 'Create body for `PUT /campaign`. A PHP stack trace leaks in the 422 when `system` is missing.
+
+
+  Body shape verified against the live API on 2026-12-01.'
+required:
+- title
+- system
+- world
+properties:
+  title:
+    type: string
+    example: Probe Campaign
+  system:
+    type: integer
+    format: int32
+    description: An rpgsystem id (integer). Required on create. The value is accepted but not echoed on read (`system` is null on every readback).
+  world:
+    type: object
+    required:
+    - id
+    properties:
+      id:
+        type: string
+        format: uuid
+  description:
+    type: string

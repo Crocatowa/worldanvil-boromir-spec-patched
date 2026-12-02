@@ -143,10 +143,11 @@ ImageFull:
           $ref: '../../user/schemas/user.ref.yml'
         world:
           $ref: '../../world/schemas/world.ref.yml'
-        charater:
+        character:
           $ref: '../../schemas/character.ref.yml'
-        gallieries:
+        galleries:
           type: array
+          description: 'Live key is galleries (verified 2026-12-02 on image 7812044 at granularities 2 and 3). The earlier name gallieries is not returned. The item is GalleryRef. This image is in gallery 220862, "Test Gallery 1".'
           items:
             $ref: 'gallery.yml#/GalleryRef'
           example: []
@@ -170,7 +171,7 @@ ImageUpdate:
             id: 
               type: string
               format: uuid
-        charater:
+        character:
           type: object
           properties:
             id: 

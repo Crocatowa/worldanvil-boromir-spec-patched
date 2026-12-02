@@ -1,0 +1,145 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+generator:
+  get:
+    tags:
+    - Random Generator
+    summary: Read Random Generator
+    description: Read one random generator by id. Verified live 2026-12-01.
+    operationId: readRandomGenerator
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      description: 'Detail level. Verified 200 for `-1`, `0`, `1`, `2` and `3` (2026-12-01). Fields that are absent at `-1` are marked in the schema.'
+      schema:
+        type: string
+        enum: [ '-1', '0', '1', '2', '3' ]
+    responses:
+      '200':
+        description: The requested entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/generator.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+  put:
+    tags:
+    - Random Generator
+    summary: Create Random Generator
+    description: Create a new entity. The body is in `schemas/generator.create.yml`. Verified live.
+    operationId: createRandomGenerator
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/generator.create.yml
+    responses:
+      '200':
+        description: The created entity (partial).
+        content:
+          application/json:
+            schema:
+              $ref: schemas/generator.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  patch:
+    tags:
+    - Random Generator
+    summary: Update Random Generator
+    description: Update an entity. Only `title` is verified (live probe 2026-12-01).
+    operationId: updateRandomGenerator
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/generator.update.yml
+    responses:
+      '200':
+        description: The updated entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/generator.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  delete:
+    tags:
+    - Random Generator
+    summary: Delete Random Generator
+    description: Delete an entity by id. Irreversible. Verified on throwaway entities (2026-12-01); a read after delete returns 404 `resource_not_found`.
+    operationId: deleteRandomGenerator
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    responses:
+      '200':
+        description: Deleted.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml

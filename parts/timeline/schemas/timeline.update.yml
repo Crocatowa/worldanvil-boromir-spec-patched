@@ -11,18 +11,23 @@ properties:
   subscribergroups:
     type: array
     items:
-      id:
-        type: string
-        format: uuid
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
   tags: 
     type: string
     example: "tag,tag2"
   histories:
+    description: 'Verified 2026-12-01: PATCH with `[{"id": <history id>}]` links an existing historical event (`PUT /history`) to the timeline (200). The event then appears under `histories` at granularity 2.'
     type: array
     items:
-      id:
-        type: string
-        format: uuid
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
   description:
     type: string
     example: "Description"
@@ -59,6 +64,7 @@ properties:
         type: integer
         format: int32
   eras:
+    description: 'NOT WRITABLE through PATCH (2026-12-01). `eras` with an existing id (`[{"id": ...}]`), with a new title (`[{"title": ...}]`), and with a full UI-shaped object (id, title, year, endingYear, utdStart, utdEnd, backgroundColor, entityClass, timeline, world) all returned HTML 500, and the eras did not change. Eras are read-only here. The timeline read returns them at granularity 2 and 3 with the reference fields in `era.ref.yml`. Eras have no standalone route (`/era`, `/eras`, `/timeline/eras`, `/timeline/era`, `/timelineera`, `/timeline_era` and `/event` all return HTML 404). The web UI creates eras through an internal, cookie-authenticated endpoint that is not part of this public API.'
     type: array
     items:
       type: object

@@ -1,0 +1,61 @@
+# Union of keys observed at granularities -1, 0, 1, 2, 3.
+type: object
+title: ManuscriptLabel Reference Schema
+description: 'Verified 2026-12-01 against a VAL- probe. Fields that are absent at a granularity are noted. Spec previously had no GET 200 schema for this resource (except ManuscriptRef for the list item).'
+properties:
+  color:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  entityClass:
+    type: string
+    enum: [ ManuscriptLabel ]
+  folderId:
+    type: string
+    nullable: true
+  fontcolor:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  icon:
+    type: string
+    nullable: true
+  id:
+    type: string
+  isDraft:
+    type: boolean
+    nullable: true
+  isEditable:
+    type: boolean
+  isWip:
+    type: boolean
+    nullable: true
+  manuscript:
+    type: object
+    additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+    enum: [ public, private ]
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  success:
+    type: boolean
+  tags:
+    type: string
+    nullable: true
+    description: 'Verified 2026-12-01: object {} at granularity -1; array at granularity 2 and 3 when tags exist. Spec previously declared object only.'
+  title:
+    type: string
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
+  url:
+    type: string
+    nullable: true

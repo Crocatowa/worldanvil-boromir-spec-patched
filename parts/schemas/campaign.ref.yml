@@ -33,6 +33,8 @@ properties:
     example: "http://www.worldanvil.com/w/<world-title>-<username>/rpg/<uuid>"
   subscribergroups:
     type: array
+    items:
+      $ref: '../subscribergroup/schemas/subscribergroup.ref.yml'
     example: []
   folderId: 
     type: string

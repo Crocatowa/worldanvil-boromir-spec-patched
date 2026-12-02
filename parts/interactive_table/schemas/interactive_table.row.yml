@@ -1,0 +1,21 @@
+# Row inside the interactive table payload. See interactive_table.payload.yml for what was verified.
+# The roll-range object is inlined here (min, and max nullable). The generator fails on a nested external ref in this position.
+type: object
+title: Interactive Table Row
+description: 'One cell per column accessor.'
+properties:
+  _id:
+    type: string
+    description: 'Row id. Optional on the server (verified: a row without `_id` was accepted).'
+additionalProperties:
+  description: 'A string for a text column. A RollRange object for a roll column (verified).'
+  oneOf:
+    - type: string
+    - type: object
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+          nullable: true
+          description: 'Null for a single result (verified round-trip).'

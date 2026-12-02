@@ -1,47 +1,84 @@
 type: object
-title: Chronicle - GR -1
-description: The core metadata of a chronicle.
+title: Chronicle Reference Schema
+description: 'The core metadata of a chronicle. Verified 2026-12-01 against a live probe chronicle at granularities -1, 0, 1, 2 and 3 (g2 and g3 identical). Used by the single read, the create response and the world list items. Fields that are absent at a granularity are marked in their own descriptions.'
 properties:
-  id: 
+  id:
     type: string
     format: uuid
-  title: 
+  title:
     type: string
-    example: "Test Era"
-  slug: 
+    example: "Probe chronicle"
+  slug:
     type: string
     nullable: true
-  state: 
+    example: "probe-chronicle-chronicle"
+  state:
     type: string
     enum: [ public, private ]
-  isWip: 
+  isWip:
     type: boolean
-  isDraft: 
+    nullable: true
+  isDraft:
     type: boolean
-  entityClass: 
+    nullable: true
+    description: 'Accepted by PATCH but not stored (verified 2026-12-01). Reads back null.'
+  entityClass:
     type: string
-    enum: [ Era ]
-  icon: 
+    enum: [ Chronicle ]
+  icon:
     type: string
-    enum: ["fa-solid fa-timeline"]
-  url: 
+    example: "fa-solid fa-hourglass"
+  url:
     type: string
     nullable: true
   subscribergroups:
     type: array
     items:
       $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
-  folderId: 
+  folderId:
     type: string
     nullable: true
-  tags: 
+  tags:
     type: string
     nullable: true
-  updateDate: 
+    description: 'Accepted by PATCH but not stored (verified 2026-12-01). Reads back null.'
+  updateDate:
     $ref: '../../schemas/date-envelope.yml'
-  isEditable: 
+  creationDate:
+    description: 'Not returned at granularity -1.'
+    allOf:
+      - $ref: '../../schemas/date-envelope.yml'
+  description:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1. Writable through PATCH (verified 2026-12-01).'
+  almanac:
+    type: object
+    nullable: true
+    description: 'Not returned at granularity -1, 0 or 1. Null on the verified probe; the object shape is not verified.'
+  author:
+    type: object
+    description: 'Not returned below granularity 2. Reference object with id, title, slug, state, isWip, isDraft, entityClass, icon, url, subscribergroups, folderId, tags and updateDate. Verified 2026-12-01 on the probe chronicle; the author entityClass was not checked.'
+    properties:
+      id:
+        type: string
+        format: uuid
+      title:
+        type: string
+  world:
+    type: object
+    description: 'Not returned below granularity 2. Reference object with the same keys as author (id, title, slug, state, isWip, isDraft, entityClass, icon, url, subscribergroups, folderId, tags, updateDate). Verified 2026-12-01 on the test world.'
+    properties:
+      id:
+        type: string
+        format: uuid
+      title:
+        type: string
+  isEditable:
     type: boolean
     readOnly: true
-  success: 
+    description: 'Not returned by the world list items.'
+  success:
     type: boolean
-    readOnly: true  
+    readOnly: true
+    description: 'Not returned by the world list items.'

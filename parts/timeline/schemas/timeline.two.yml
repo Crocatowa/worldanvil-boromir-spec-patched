@@ -2,6 +2,22 @@ type: object
 title: Timeline Reference Schema - GR 2
 description: Adds a reference to the world this timeline belongs to.
 properties:
+  allowComments:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  backgroundImage:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  displayCenterYear:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  displayCss:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  displayRenderType:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  version:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  cover:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
+  almanac:
+    description: 'Returned by the live API at this granularity (verified 2026-12-01). Type not verified.'
   id: 
     type: string
     format: uuid

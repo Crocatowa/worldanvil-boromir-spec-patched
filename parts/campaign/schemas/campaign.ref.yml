@@ -1,0 +1,169 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Campaign Reference Schema
+description: Shape of a Campaign from `GET /campaign` (granularity 3). Fields are the union observed across live-probe captures (2026-12-01). Keys that were null in every sample have no declared type and
+  are allowed through `additionalProperties`.
+properties:
+  accessCode:
+    type: string
+  cover:
+    type: object
+    additionalProperties: true
+  coverSource:
+    type: string
+  creationDate:
+    $ref: ../../schemas/date-envelope.yml
+  description:
+    type: string
+    nullable: true
+  entityClass:
+    type: string
+  folderId:
+    type: string
+  id:
+    type: string
+  isActive:
+    type: integer
+  almanac:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  discord:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  displayCss:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  displayDate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  enddate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  excerpt:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  foundryvtturl:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  groupstate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  icon:
+    type: string
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  position:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  powervtturl:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  roll20url:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  startdate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  system:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  systemMeta:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  tags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  theme:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  twitch:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  views:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  isEditable:
+    type: boolean
+  isStored:
+    type: boolean
+  isVisible:
+    type: integer
+  master:
+    type: object
+    additionalProperties: true
+  slug:
+    type: string
+  state:
+    type: string
+  storytellers:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  sessions:
+    type: array
+    description: "Child references to the campaign's sessions. Present at granularity 2 and 3 (2026-12-01 populated campaign); absent at granularity 0 and 1. The standalone `GET /session` route does not exist."
+    items:
+      $ref: campaign-child.ref.yml
+  parties:
+    type: array
+    description: "Child references to the campaign's parties. Present at granularity 2 and 3; absent at 0 and 1. The standalone `GET /party` route does not exist."
+    items:
+      $ref: campaign-child.ref.yml
+  logEntries:
+    type: array
+    description: "Child references to the campaign's log entries. Present at granularity 2 and 3; absent at 0 and 1. The standalone `GET /logentry` route does not exist."
+    items:
+      $ref: campaign-child.ref.yml
+  characters:
+    type: array
+    description: "Child references to the campaign's characters. Present at granularity 2 and 3; absent at 0 and 1. The standalone `GET /character` route does not exist."
+    items:
+      $ref: campaign-child.ref.yml
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  title:
+    type: string
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+  url:
+    type: string
+  world:
+    type: object
+    additionalProperties: true
+  success:
+    type: boolean
+additionalProperties: true

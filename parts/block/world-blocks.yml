@@ -1,0 +1,47 @@
+# Route validated live (2026-12-01): POST /world/blocks exists (GET and DELETE return HTML 405).
+# For the test user it returns 403 `{success: false, error: "access_denied"}` for every body tried
+# (`{}` and `{limit, offset}`). No 200 has been observed, so the success shape is unverified.
+# Reference: pywaclient defines `path_blocks` for `/world/blocks` but no method calls it;
+# wa-tools and the Kotlin client use `/world/blockfolders` instead. See
+# docs/api-expansion-cross-reference-2026-12.md.
+world-blocks:
+  post:
+    tags:
+      - Block
+    summary: List Blocks By World (route validated; 200 shape unverified)
+    description: >-
+      Route exists. Observed 403 `access_denied` for the test user with any body tried on 2026-12-01.
+      The 200 response shape is not verified. Prefer `POST /world/blockfolders` (verified) for listing blocks.
+    operationId: listBlocksByWorld
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/limit.yml#/General'
+    responses:
+      '200':
+        description: 'Not observed. Shape not verified.'
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

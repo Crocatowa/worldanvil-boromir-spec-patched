@@ -6,6 +6,8 @@ ArticleRefCore:
   type: object
   title: Article (Any)
   description: Schema of an article.
+  required:
+    - entityClass
   properties:
     id:
       type: string
@@ -102,9 +104,11 @@ ArticleGenericCore:
       format: int32
       readOnly: true
     userMetadata:
+      type: object
       nullable: true
       readOnly: true
     articleMetadata:
+      type: object
       nullable: true
       readOnly: true
     cssClasses:
@@ -115,10 +119,15 @@ ArticleGenericCore:
       format: css
     templateType:
       type: string
-      enum: [ article ]
+      description: 'Verified 2026-12-02: `article`, `organization` and `location` each create (200). Other template types were not tested.'
+      enum: [ article, organization, location ]
     customArticleTemplate:
       type: string
       nullable: true
+    editor:
+      type: string
+      description: 'Returned from granularity 0 (verified 2026-12-02). The probe value was `plutarch`.'
+      example: plutarch
 ArticleGenericExtended:
   allOf:
     - $ref: '#/ArticleGeneric'
@@ -137,6 +146,8 @@ ArticleGenericExtended:
               nullable: true
         world: 
           $ref: '../../world/schemas/world.ref.yml'
+        articleParent:
+          description: 'Returned from granularity 1 (verified 2026-12-02). The probe value was null, so the type is not verified.'
 ArticleGenericFull:
   allOf:
     - $ref: '#/ArticleGenericExtended'
@@ -146,6 +157,15 @@ ArticleGenericFullProperties:
   type: object
   title: Article (Generic) - GR 2
   properties:
+    allowContentCopy:
+      type: boolean
+      description: 'Returned from granularity 2 (verified 2026-12-02). The probe value was false.'
+    coverSource:
+      type: string
+      description: 'Returned from granularity 2 (verified 2026-12-02). The probe value was `World`.'
+      example: World
+    passcodecta:
+      description: 'Returned from granularity 2 (verified 2026-12-02). The probe value was null, so the type is not verified.'
     pronunciation:
       type: string
       example: "Pronunciation"
@@ -204,10 +224,11 @@ ArticleGenericFullProperties:
       type: string
       nullable: true
       example: "Page Title (SEO Metadata)"
-    metadDescription:
+    metaDescription:
       type: string
       nullable: true
       example: "Page Description (SEO Metadata)"
+      description: 'Live read key (verified 2026-12-02 at granularity 2 and 3). The earlier name metadDescription was not returned; a PATCH with it returned 200 but did not persist.'
     subheading:
       type: string
       nullable: true
@@ -259,7 +280,8 @@ ArticleGenericObjectProperties:
       cover:
         allOf:
           - $ref: '../../image/schemas/image.yml#/ImageRef'
-          - nullable: true
+          - type: object
+            nullable: true
       gallery:
         allOf:
           - $ref: '../../image/schemas/gallery.yml#/GalleryRef'
@@ -293,6 +315,12 @@ ArticleGenericFullPlus:
     - type: object
       title: Article (Generic) - GR 3
       properties:
+        descendants:
+          type: array
+          description: 'Returned at granularity 3 (verified 2026-12-02). The probe value was an empty array, so the item fields are not verified.'
+          items:
+            type: object
+            additionalProperties: true
         ancestry:
           type: object
           description: >
@@ -306,12 +334,14 @@ ArticleGenericFullPlus:
                 - $ref: '../../category/schemas/category.yml#/CategoryRef'
                 - $ref: '../../world/schemas/world.ref.yml'
             secondUp:
+              type: object
               nullable: true
               oneOf:
                 - $ref: '#/ArticleRef'
                 - $ref: '../../category/schemas/category.yml#/CategoryRef'
                 - $ref: '../../world/schemas/world.ref.yml'
             thirdUp:
+              type: object
               nullable: true
               oneOf:
                 - $ref: '#/ArticleRef'
@@ -328,6 +358,15 @@ ArticleGenericUpdate:
 ArticleGenericUpdateObjectProperties:
   type: object
   properties:
+    templateType:
+      type: string
+      readOnly: true
+      description: 'PATCH returned 422 "Tried to update forbidden fields" (verified 2026-12-02).'
+    customArticleTemplate:
+      type: string
+      nullable: true
+      readOnly: true
+      description: 'PATCH returned 422 "Tried to update forbidden fields" (verified 2026-12-02).'
     manuscripts:
       type: array
       items:

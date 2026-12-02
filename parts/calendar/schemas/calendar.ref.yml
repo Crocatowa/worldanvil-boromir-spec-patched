@@ -18,6 +18,30 @@ description: |
       `-1` (integer, from PUT) — WA runtime inconsistency. See Phase
       5.1 upstream report.
 properties:
+  creationDate:
+    type: string
+    nullable: true
+    description: 'Returned by the live API (verified 2026-12-01). Format not verified.'
+  description:
+    type: string
+    nullable: true
+  isEditable:
+    type: boolean
+    readOnly: true
+  months:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: 'Returned by the live API (verified 2026-12-01). Item structure not verified.'
+  success:
+    type: boolean
+    readOnly: true
+  systemMetadata:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Returned by the live API (verified 2026-12-01). Structure not verified.'
   id:
     type: integer
     format: int32

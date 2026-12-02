@@ -17,14 +17,14 @@ notebook:
         required: true
         schema:
           type: string
-          enum: [ '-1', '0', '2']
+          enum: [ '-1', '0', '1', '2', '3']
     responses:
       '200':
         description: 'The notebook object. The included fields depend on the chosen granularity.'
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/notebook.ref.yml'
                 - $ref: 'schemas/notebook.zero.yml'
                 - $ref: 'schemas/notebook.two.yml'

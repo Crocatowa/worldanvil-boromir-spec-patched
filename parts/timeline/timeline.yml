@@ -24,7 +24,7 @@ timeline:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/timeline.ref.yml'
                 - $ref: 'schemas/timeline.zero.yml'
                 - $ref: 'schemas/timeline.one.yml'

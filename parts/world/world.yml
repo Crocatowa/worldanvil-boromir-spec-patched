@@ -17,7 +17,7 @@ world:
         required: true
         schema:
           type: string
-          enum: ['-1', '0', '1']
+          enum: ['-1', '0', '1', '2']
           example: '-1'
     responses:
       '200':
@@ -25,7 +25,7 @@ world:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/world.ref.yml'
                 - $ref: 'schemas/world.zero.yml'
                 - $ref: 'schemas/world.one.yml'

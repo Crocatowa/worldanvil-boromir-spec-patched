@@ -1,0 +1,92 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator Reference Schema
+description: Shape of a Random Generator from `GET /generator` (granularity 3). Fields are the union observed across live-probe captures (2026-12-01). Keys that were null in every sample have no declared
+  type and are allowed through `additionalProperties`.
+properties:
+  creationDate:
+    $ref: ../../schemas/date-envelope.yml
+  description:
+    type: string
+  entityClass:
+    type: string
+  genre:
+    type: string
+    nullable: true
+  id:
+    type: string
+  configuration:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  folderId:
+    type: string
+    format: uuid
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  icon:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  publicCategory:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  publicationDate:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type not verified. Not returned at granularity -1."
+  state:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  tags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  upvotes:
+    type: integer
+    format: int32
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas. Not returned at granularity -1."
+  url:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isEditable:
+    type: boolean
+  isFeatured:
+    type: boolean
+  isPublic:
+    type: boolean
+  isPublished:
+    type: boolean
+  slug:
+    type: string
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  title:
+    type: string
+  type:
+    type: string
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+  user:
+    type: object
+    additionalProperties: true
+  success:
+    type: boolean
+additionalProperties: true

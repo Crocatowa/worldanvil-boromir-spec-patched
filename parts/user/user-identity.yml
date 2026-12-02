@@ -6,8 +6,6 @@ identity:
     description: |-
       Returns the basic user information associated with the authentication token used for this request. This is the first request to start using the API successfully when no other resources are known.
     operationId: readIdentity
-    parameters:
-    requestBody:
     responses:
       '200':
         description: 'Returns the basic user information associated with the authentication token used for this request.'

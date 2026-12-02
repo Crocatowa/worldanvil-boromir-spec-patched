@@ -17,7 +17,7 @@ Full detail lives in [UPSTREAM_ISSUES.md](./UPSTREAM_ISSUES.md). Headline items:
 - **Security scheme names contained spaces.** `"User Authentication Token"` and `"Application Key"` are invalid OpenAPI identifiers. Renamed to `UserAuthenticationToken` and `ApplicationKey` with references updated in every parts file.
 - **Filename typos.** `parts/manuscript/manuscript-stats-by manuscipt-version.yml` (space + misspelling) renamed to `manuscript-stats-by-manuscript-version.yml`.
 - **Commented-out endpoints uncommented.** `/chronicle` and `/world/chronicles` routes were live in the parts files but commented out in the root `openapi.yml`. Uncommented.
-- **Missing endpoints authored.** `/era` (CRUD), `/timeline/eras` (list), `/folder` (CRUD), and `/world/folders` (POST search) were absent from the upstream spec despite existing at runtime. Authored from live-probe evidence and cross-referenced against pywaclient.
+- **Missing endpoints authored.** `/folder` (CRUD) and `/world/folders` (POST search) were absent from the upstream spec. `/era` and `/timeline/eras` are not in this spec: those paths return HTML 404 on the public API.
 - **Broken response schema references.** Six `parts/responses/*.yml` returned CDN 403 during initial patching. Handled with local response inlining; behavior reconciled against upstream once CDN access was restored.
 - **Runtime shape corrections.** Numerous inline schemas patched against captured live-probe responses where the documented shape didn't match reality — see [spec-patch-notes.md](./spec-patch-notes.md) for the full list with root-cause and evidence per item.
 
@@ -27,7 +27,7 @@ Full detail lives in [UPSTREAM_ISSUES.md](./UPSTREAM_ISSUES.md). Headline items:
 worldanvil-boromir-spec-patched/
 ├── openapi.yml             ← root bundle
 ├── parts/                  ← operations + schemas by resource group
-│   ├── {group}/            ← e.g. article/, calendar/, folder/, era/
+│   ├── {group}/            ← e.g. article/, calendar/, folder/, campaign/
 │   ├── schemas/            ← cross-group shared schemas
 │   └── responses/          ← reusable error responses
 ├── NOTICE.md               ← license status, attributions, non-affiliation
@@ -66,7 +66,7 @@ npx @redocly/cli lint openapi.yml
 openapi-generator-cli validate -i openapi.yml
 ```
 
-Expect a small number of remaining warnings — see [UPSTREAM_ISSUES.md](./UPSTREAM_ISSUES.md) for issues that are upstream problems rather than local bugs.
+Redocly lint reports 0 errors and 0 warnings on this revision. `openapi-generator validate` reports no validation issues. Behavior the spec still cannot fully describe is in [UPSTREAM_ISSUES.md](./UPSTREAM_ISSUES.md).
 
 ## What this fork does NOT do
 

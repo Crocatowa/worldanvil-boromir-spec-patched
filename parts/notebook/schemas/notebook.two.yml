@@ -58,11 +58,6 @@ properties:
   isSelected: 
     type: integer
     format: int32
-  notesections:
-    type: array
-    items:
-      $ref: 'notesection.ref.yml'
-    example: []
   cover:
     $ref: '../../image/schemas/image.yml#/ImageRef'
   campaign:
@@ -71,6 +66,22 @@ properties:
     $ref: '../../world/schemas/world.ref.yml'
   author:
     $ref: '../../user/schemas/user.ref.yml'
+  editor:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
+  activeNoteId:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
+  coverSource:
+    type: string
+    nullable: true
+    example: World
+  metadata:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
   isEditable: 
     type: boolean
     readOnly: true

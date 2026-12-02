@@ -1,0 +1,10 @@
+# Verified 2026-12-01: `title` alone creates the entity (200). `{}` returns 422 "missing required field title".
+type: object
+required:
+  - title
+properties:
+  title:
+    type: string
+    example: My custom article template
+    description: The template title. Required.
+additionalProperties: true

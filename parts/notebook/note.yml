@@ -17,14 +17,14 @@ note:
         required: true
         schema:
           type: string
-          enum: [ '-1', '0', '2']
+          enum: [ '-1', '0', '1', '2', '3']
     responses:
       '200':
         description: 'The note object. The included fields depend on the chosen granularity.'
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/note.ref.yml'
                 - $ref: 'schemas/note.zero.yml'
                 - $ref: 'schemas/note.two.yml'
@@ -55,8 +55,9 @@ note:
           example:
             title: Character Notes
             content: 'Background: Acolyte, Class: Sorcerer, Race: Elf '
+            type: note
             notesection:
-              id: ''
+              id: 'f5c9d8e2-1b7a-4c3e-9f6a-2d8e7b1c0a9f'
     responses:
       '200':
         description: 'The reference object of the created note.'

@@ -45,7 +45,11 @@ properties:
   creationDate:
     $ref: '../../schemas/date-envelope.yml'
   data:
-    $ref: 'canvas.data.yml'
+    description: 'An empty object is returned as an empty array [] (verified 2026-12-01). Otherwise the canvas.data.yml structure.'
+    oneOf:
+      - $ref: 'canvas.data.yml'
+      - type: array
+        maxItems: 0
   isEditable: 
     type: boolean
   success: 

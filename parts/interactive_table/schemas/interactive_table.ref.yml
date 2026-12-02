@@ -1,0 +1,72 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Interactive Table Reference Schema
+description: Shape of a Interactive Table from `GET /interactive_table` (granularity 3). Fields are the union observed across live-probe captures (2026-12-01). Keys that were null in every sample have no
+  declared type and are allowed through `additionalProperties`.
+properties:
+  author:
+    type: object
+    additionalProperties: true
+  creationDate:
+    $ref: ../../schemas/date-envelope.yml
+  description:
+    type: string
+    nullable: true
+  entityClass:
+    type: string
+  folderId:
+    description: 'Verified: a folder uuid on GET, and -1 on the create response (an integer on PUT, a string "-1" on GET).'
+    oneOf:
+      - type: string
+      - type: integer
+  icon:
+    type: string
+  id:
+    type: string
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  slug:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  tags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  url:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isEditable:
+    type: boolean
+  payload:
+    description: 'Returned in the form it was stored: a JSON string when sent as a string, an object when sent as an object (both verified). Absent when no payload was set. See interactive_table.payload.yml.'
+    oneOf:
+      - type: string
+      - $ref: 'interactive_table.payload.yml'
+  state:
+    type: string
+    enum: [ public, private ]
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  title:
+    type: string
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+  world:
+    type: object
+    additionalProperties: true
+  success:
+    type: boolean
+additionalProperties: true

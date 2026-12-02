@@ -1,0 +1,19 @@
+allOf:
+  - $ref: 'variable.ref.yml'
+  - type: object
+    title: Variable - GR 0 to 3
+    description: 'Fields added from granularity 0. Granularities 0, 1, 2 and 3 returned the same keys (verified 2026-12-02).'
+    properties:
+      world:
+        $ref: '../../world/schemas/world.ref.yml'
+      collection:
+        $ref: 'variablecollection.yml#/VariableCollectionRef'
+      k:
+        type: string
+      v:
+        type: string
+      type:
+        type: string
+        example: string
+      creationDate:
+        $ref: '../../schemas/date-envelope.yml'

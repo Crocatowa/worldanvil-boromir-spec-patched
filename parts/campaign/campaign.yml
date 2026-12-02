@@ -1,0 +1,145 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+campaign:
+  get:
+    tags:
+    - Campaign
+    summary: Read Campaign
+    description: Read one campaign by id. Verified live 2026-12-01.
+    operationId: readCampaign
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      description: 'Detail level. Verified 200 for `-1`, `0`, `1`, `2` and `3` (2026-12-01). Fields that are absent at `-1` are marked in the schema.'
+      schema:
+        type: string
+        enum: [ '-1', '0', '1', '2', '3' ]
+    responses:
+      '200':
+        description: The requested entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/campaign.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+  put:
+    tags:
+    - Campaign
+    summary: Create Campaign
+    description: Create a new entity. The body is in `schemas/campaign.create.yml`. Verified live.
+    operationId: createCampaign
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/campaign.create.yml
+    responses:
+      '200':
+        description: The created entity (partial).
+        content:
+          application/json:
+            schema:
+              $ref: schemas/campaign.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  patch:
+    tags:
+    - Campaign
+    summary: Update Campaign
+    description: Update an entity. Only `title` is verified (live probe 2026-12-01).
+    operationId: updateCampaign
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/campaign.update.yml
+    responses:
+      '200':
+        description: The updated entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/campaign.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  delete:
+    tags:
+    - Campaign
+    summary: Delete Campaign
+    description: Delete an entity by id. Irreversible. Verified on throwaway entities (2026-12-01); a read after delete returns 404 `resource_not_found`.
+    operationId: deleteCampaign
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    responses:
+      '200':
+        description: Deleted.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml

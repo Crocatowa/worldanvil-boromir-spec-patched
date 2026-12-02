@@ -1,0 +1,32 @@
+# Column definition inside the interactive table payload. See interactive_table.payload.yml for what was verified.
+type: object
+title: Interactive Table Column
+properties:
+  _id:
+    type: string
+    description: 'Used as the column key in the rows (`accessor`). Verified where both are the same value.'
+  accessor:
+    type: string
+    description: 'The key each row uses for this column cell.'
+  header:
+    type: boolean
+  title:
+    type: string
+    description: 'Column heading.'
+  width:
+    type: integer
+    description: 'Pixels.'
+  order:
+    type: integer
+  type:
+    type: string
+    enum: [ text, roll ]
+    description: 'text: string cells. roll: cells are RollRange objects. A roll cell given as a string was stored (verified), so the server does not enforce this.'
+  sort:
+    type: boolean
+  sortDir:
+    type: string
+    enum: [ asc, desc ]
+    description: 'Not enforced by the server (verified: `sideways` was stored).'
+  hidden:
+    type: boolean

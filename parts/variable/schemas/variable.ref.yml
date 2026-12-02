@@ -1,0 +1,54 @@
+type: object
+title: Variable - GR -1
+description: 'Reference fields returned by GET /variable at granularity -1 (verified 2026-12-02).'
+properties:
+  id:
+    type: string
+    format: uuid
+    readOnly: true
+  title:
+    type: string
+  slug:
+    type: string
+    nullable: true
+    readOnly: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  entityClass:
+    type: string
+    enum: [ Variable ]
+    readOnly: true
+  icon:
+    type: string
+    nullable: true
+    readOnly: true
+  url:
+    type: string
+    nullable: true
+    readOnly: true
+  subscribergroups:
+    type: array
+    items:
+      $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
+  folderId:
+    type: string
+    nullable: true
+    description: 'The probe value was the string "-1".'
+  tags:
+    type: string
+    nullable: true
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
+  isEditable:
+    type: boolean
+    readOnly: true
+  success:
+    type: boolean
+    readOnly: true

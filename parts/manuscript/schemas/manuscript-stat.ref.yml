@@ -1,0 +1,72 @@
+# Union of keys observed at granularities -1, 0, 1, 2, 3.
+type: object
+title: ManuscriptStat Reference Schema
+description: 'Verified 2026-12-01 against a VAL- probe. Fields that are absent at a granularity are noted. Spec previously had no GET 200 schema for this resource (except ManuscriptRef for the list item).'
+properties:
+  comments:
+    description: 'Type not verified. Not returned at granularity -1.'
+    type: string
+    nullable: true
+  creationDate:
+    description: 'Not returned at granularity -1.'
+    allOf:
+      - $ref: '../../schemas/date-envelope.yml'
+  entityClass:
+    type: string
+    enum: [ ManuscriptStat ]
+  folderId:
+    type: string
+    nullable: true
+  icon:
+    type: string
+    nullable: true
+  id:
+    type: string
+  isDraft:
+    type: boolean
+    nullable: true
+  isEditable:
+    type: boolean
+  isWip:
+    type: boolean
+    nullable: true
+  likes:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  notes:
+    type: string
+    description: 'Not returned at granularity -1.'
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+    enum: [ public, private ]
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  success:
+    type: boolean
+  tags:
+    type: string
+    nullable: true
+    description: 'Verified 2026-12-01: object {} at granularity -1; array at granularity 2 and 3 when tags exist. Spec previously declared object only.'
+  title:
+    type: string
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
+  url:
+    type: string
+    nullable: true
+  version:
+    type: object
+    additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  wordcount:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'

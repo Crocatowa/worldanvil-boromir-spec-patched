@@ -30,6 +30,7 @@ properties:
   identifier:
     type: string
     example: "<title><username>"
+    description: 'PATCH returned HTML 500 on a fresh markertype with two different values (verified 2026-12-02). Not writable.'
   theme:
     type: string
     example: "Star Wars, D&D, etc."

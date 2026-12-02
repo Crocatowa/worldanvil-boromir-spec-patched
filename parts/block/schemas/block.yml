@@ -39,6 +39,8 @@ BlockRef:
       readOnly: true
     subscribergroups:
       type: array
+      items:
+        $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
       readOnly: true
       example: []
     folderId:

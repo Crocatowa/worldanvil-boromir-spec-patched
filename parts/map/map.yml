@@ -24,7 +24,7 @@ map:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/map.ref.yml'
                 - $ref: 'schemas/map.zero.yml'
                 - $ref: 'schemas/map.two.yml'

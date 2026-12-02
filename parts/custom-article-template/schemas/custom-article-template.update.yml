@@ -1,0 +1,7 @@
+# Verified 2026-12-01: PATCH with `title` returns 200 and the new title. Other fields not probed.
+type: object
+properties:
+  title:
+    type: string
+    example: My renamed custom article template
+additionalProperties: true

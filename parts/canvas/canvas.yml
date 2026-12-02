@@ -23,7 +23,7 @@ canvas:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/canvas.ref.yml'
                 - $ref: 'schemas/canvas.zero.yml'
                 - $ref: 'schemas/canvas.two.yml'
@@ -43,12 +43,36 @@ canvas:
     tags:
       - Canvas
     summary: Create Canvas
-    description: Create a new whiteboard. Required parameters for the creation of this entity are "title" and "world".
+    description: 'Create a new whiteboard. Required parameters are "title", "world" and "data" (verified 2026-12-01: omitting data returned 422 "missing required field data"). data was accepted as an empty object and as an empty string.'
     operationId: createCanvas
     requestBody:
       content:
         application/json:
           schema:
+            type: object
+            required:
+              - title
+              - world
+              - data
+            properties:
+              title:
+                type: string
+                example: "Test Canvas"
+              world:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+              description:
+                type: string
+              data:
+                description: 'Canvas content (see canvas.data.yml). Required by the server (verified). An empty object and an empty string were both accepted.'
+                oneOf:
+                  - type: object
+                  - type: string
     responses:
       '200':
         description: 'Reference to the newly created whiteboard.'
@@ -117,6 +141,12 @@ canvas:
         schema:
           type: string
           format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/canvas.update.yml'
     responses:
       '200':
         description: 'The reference object of the updated whiteboard.'

@@ -1,0 +1,66 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+world-campaigns:
+  post:
+    tags:
+    - Campaign
+    summary: List Campaigns
+    description: Paged list of campaigns. Scoped to a world. Body carries `limit`/`offset` as integers. Verified live 2026-12-01 with paging (no overlap between offset 0 and offset 2).
+    operationId: listCampaignsByWorld
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the world to list campaigns from.
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      description: 'Detail level. Verified values: `2` (list items) and `3` (full detail). Other values are not verified.'
+      schema:
+        type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              limit:
+                type: integer
+                minimum: 1
+                maximum: 50
+                default: 50
+              offset:
+                type: integer
+                minimum: 0
+                default: 0
+    responses:
+      '200':
+        description: The page of entities.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: schemas/campaign.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml

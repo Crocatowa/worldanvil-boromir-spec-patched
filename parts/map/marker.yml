@@ -23,8 +23,8 @@ marker:
         description: 'A marker metadata resource.'
         content:
           application/json:
-            schemas:
-              oneOf:
+            schema:
+              anyOf:
                 - $ref: 'schemas/marker.ref.yml'
                 - $ref: 'schemas/marker.zero.yml'
                 - $ref: 'schemas/marker.one.yml'

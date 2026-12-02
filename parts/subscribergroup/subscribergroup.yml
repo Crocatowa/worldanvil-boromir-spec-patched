@@ -19,14 +19,13 @@ subscribergroup:
           type: string
           enum: ['-1', '0', '1']
           example: '-1'
-    requestBody:
     responses:
       '200':
         description: 'Returns the requested subscriber group. The included fields depend on the chosen granularity.'
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/subscribergroup.ref.yml'
                 - $ref: 'schemas/subscribergroup.zero.yml'
                 - $ref: 'schemas/subscribergroup.one.yml'
@@ -49,7 +48,6 @@ subscribergroup:
     description: >-
       Create a new subscriber group. To create a subscriber group you need a title and the id of the world it should be created in. Check the schema for all available fields.
     operationId: createSubscribergroup
-    parameters:
     requestBody:
       content:
         application/json:
@@ -82,7 +80,6 @@ subscribergroup:
         required: true
         schema:
           type: string
-    requestBody:
     responses:
       '200':
         description: 'Deletion of the subscriber group was successful.'

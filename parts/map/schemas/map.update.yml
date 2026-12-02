@@ -45,6 +45,7 @@ properties:
     type: integer
     format: int32
     nullable: true
+    description: 'PATCH returned HTML 500 with the value 7 (verified 2026-12-02, probe map). Not writable as sent.'
   position:
     type: integer
     format: int32
@@ -70,6 +71,7 @@ properties:
     format: int32
     example: 1
   category:
+    description: 'A real category id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
@@ -82,24 +84,28 @@ properties:
         type: integer
         format: int32
   compass:
+    description: 'An image id. Image 7812044 persisted (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: integer
         format: int32
   thumbnail:
+    description: 'An image id. Image 7812044 persisted (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: integer
         format: int32
   organization:
+    description: 'An article id whose templateType is organization. A real id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   location:
+    description: 'An article id whose templateType is location. A real id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:

@@ -29,6 +29,8 @@ paths:
     $ref: 'parts/block/blockfolder.yml#/blockfolder'
   /world/blockfolders:
     $ref: 'parts/block/world-blockfolders.yml#/world-blockfolders'
+  /world/blocks:
+    $ref: 'parts/block/world-blocks.yml#/world-blocks'
   /blocktemplate:
     $ref: 'parts/blocktemplate/blocktemplate.yml#/blocktemplate'
   /user/blocktemplates:
@@ -133,8 +135,6 @@ paths:
     $ref: 'parts/manuscript/manuscript-plots-by-manuscript-version.yml#/manuscript-plots-by-manuscript-version'
   /notebook:
     $ref: 'parts/notebook/notebook.yml#/notebook'
-  /world/notebooks:
-    $ref: 'parts/notebook/world-notebooks.yml#/world-notebooks'
   /notesection:
     $ref: 'parts/notebook/notesection.yml#/notesection'
   /notebook/notesections:
@@ -153,9 +153,10 @@ paths:
     $ref: 'parts/subscribergroup/world-subscribergroups.yml#/world-subscribergroups'
   /variable:
     $ref: 'parts/variable/variable.yml#/variable'
-  /variable_collection/variables:
+  # Route is /variablecollection on the live API (2026-12-01). /variable_collection returns HTML 404.
+  /variablecollection/variables:
     $ref: 'parts/variable/variables-by-variable-collection.yml#/variables-by-variable-collection'
-  /variable_collection:
+  /variablecollection:
     $ref: 'parts/variable/variable-collection.yml#/variable-collection'
   /world/variablecollections:
     $ref: 'parts/variable/world-variablecollections.yml#/world-variablecollections'
@@ -167,44 +168,136 @@ paths:
     $ref: 'parts/world/world.yml#/world'
   /user/worlds:
     $ref: 'parts/world/user-worlds.yml#/user-worlds'
+  # --- API expansion, verified live 2026-12-01 (see docs/api-expansion-cross-reference-2026-12.md) ---
+  /board:
+    $ref: 'parts/board/board.yml#/board'
+  /world/boards:
+    $ref: 'parts/board/world-boards.yml#/world-boards'
+  /boardpost:
+    $ref: 'parts/boardpost/boardpost.yml#/boardpost'
+  /world/boardposts:
+    $ref: 'parts/boardpost/world-boardposts.yml#/world-boardposts'
+  /campaign:
+    $ref: 'parts/campaign/campaign.yml#/campaign'
+  /custom_article_template:
+    $ref: 'parts/custom-article-template/custom-article-template.yml#/custom-article-template'
+  /world/custom_article_templates:
+    $ref: 'parts/custom-article-template/world-custom-article-templates.yml#/world-custom-article-templates'
+  /user/custom_article_templates:
+    $ref: 'parts/custom-article-template/user-custom-article-templates.yml#/user-custom-article-templates'
+  /world/campaigns:
+    $ref: 'parts/campaign/world-campaigns.yml#/world-campaigns'
+  /interactive_table:
+    $ref: 'parts/interactive_table/interactive_table.yml#/interactive_table'
+  /world/interactive_tables:
+    $ref: 'parts/interactive_table/world-interactive-tables.yml#/world-interactive-tables'
+  /orgchart:
+    $ref: 'parts/orgchart/orgchart.yml#/orgchart'
+  /world/orgcharts:
+    $ref: 'parts/orgchart/world-orgcharts.yml#/world-orgcharts'
+  /generator:
+    $ref: 'parts/generator/generator.yml#/generator'
+  /user/generators:
+    $ref: 'parts/generator/user-generators.yml#/user-generators'
+  /router:
+    $ref: 'parts/router/router.yml#/router'
+  /user/routers:
+    $ref: 'parts/router/user-routers.yml#/user-routers'
+  /template:
+    $ref: 'parts/template/template.yml#/template'
+  /user/templates:
+    $ref: 'parts/template/user-templates.yml#/user-templates'
+  /user/notebooks:
+    $ref: 'parts/notebook/user-notebooks.yml#/user-notebooks'
 tags:
   - name: Article
+    description: Operations on articles (wiki pages) and their metadata.
   - name: Block
+    description: Operations on block entities.
   - name: Block Folder
+    description: Operations on block folders.
   - name: Block Template
+    description: Operations on block templates. The form schema is a JSON or YAML string.
   - name: Block Template Part
-  - name: Category
+    description: Operations on block template parts.
+  - name: Board
+    description: Operations on boards in a world. Create with a top-level `worldId` string. Verified 2026-12-01.
+  - name: Board Post
+    description: Operations on board posts. Create with a top-level `worldId` string. Verified 2026-12-01.
   - name: Calendar
+    description: Operations on calendars.
+  - name: Campaign
+    description: Operations on campaigns. Create requires an integer rpgsystem id in `system`. Verified 2026-12-01.
   - name: Canvas
+    description: Operations on canvases (whiteboards).
+  - name: Category
+    description: Operations on categories.
   - name: Chronicle
+    description: Operations on chronicles.
   - name: Folder
-  - name: RPG System
-  - name: Timeline
+    description: Operations on folders.
+  - name: Interactive Table
+    description: Operations on interactive tables. The `payload` is a JSON string. Verified 2026-12-01.
   - name: History
+    description: Operations on histories.
   - name: Image
-  - name: Map
-  - name: Map Layer
-  - name: Marker Group
-  - name: Marker
-  - name: Marker Type (Pin)
+    description: Operations on images.
   - name: Manuscript
+    description: Operations on manuscripts.
   - name: Manuscript Beat
+    description: Operations on manuscript beats.
   - name: Manuscript Bookmark
+    description: Operations on manuscript bookmarks.
   - name: Manuscript Part
+    description: Operations on manuscript parts.
   - name: Manuscript Version
+    description: Operations on manuscript versions.
   - name: Manuscript Tag
+    description: Operations on manuscript tags.
   - name: Manuscript Stat
+    description: Operations on manuscript stats.
   - name: Manuscript Label
+    description: Operations on manuscript labels.
   - name: Manuscript Plot
+    description: Operations on manuscript plots.
+  - name: Map
+    description: Operations on maps.
+  - name: Map Layer
+    description: Operations on map layers.
+  - name: Marker Group
+    description: Operations on marker groups.
+  - name: Marker
+    description: Operations on map markers.
+  - name: Marker Type (Pin)
+    description: Operations on custom marker types (pins).
   - name: Notebook
+    description: Operations on notebooks, notebook sections and notes. `POST /user/notebooks` returns 200 with a verified item shape (2026-12-01, 3 entries). Granularities 1 and 3 were accepted and match 0 and 2 respectively.
   - name: Notesection
+    description: Operations on notebook sections.
   - name: Note
+    description: Operations on notes.
+  - name: Custom Article Template
+    description: Custom article templates. Create, read, update and delete verified 2026-12-01. The list route under `/world` returns an envelope but its item shape is unverified.
+  - name: Org Chart
+    description: Operations on org charts. Verified 2026-12-01.
+  - name: Random Generator
+    description: User-scoped random generators, generator routers and generator templates. Verified 2026-12-01.
+  - name: RPG System
+    description: Operations on RPG systems. Campaigns reference these by integer id.
   - name: Secret
+    description: Operations on secrets.
   - name: Subscribergroup
+    description: Operations on subscriber groups.
+  - name: Timeline
+    description: Operations on timelines.
   - name: Variable
+    description: Operations on variables.
   - name: Variable Collection
+    description: Operations on variable collections. The live route is `/variablecollection`.
   - name: User
+    description: Operations on the authenticated user and the user identity.
   - name: World
+    description: Operations on worlds.
 security:
   - UserAuthenticationToken: []
   - ApplicationKey: []

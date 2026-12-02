@@ -14,12 +14,15 @@ properties:
     $ref: 'canvas.pages.yml'
   state: 
     type: string
-    example: [ private, public ]
+    example: public
   title: 
     type: string
     example: Canvas Title
   assets: 
     type: array
+    items:
+      type: object
+      additionalProperties: true
     example: []
   version: 
     type: integer

@@ -18,14 +18,14 @@ rpgsystem:
         required: true
         schema:
           type: string
-          enum: [ "-1", "0"]
+          enum: [ "-1", "0", "2"]
     responses:
       '200':
         description: 'The RPG system object. The included fields depend on the chosen granularity.'
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/rpgsystem.ref.yml'
                 - $ref: 'schemas/rpgsystem.zero.yml'
       '400':

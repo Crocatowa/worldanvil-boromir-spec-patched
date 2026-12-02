@@ -9,6 +9,10 @@ description: |
   every operation's response manifest; no live probe surfaced a 403
   in Batch 2 discovery. Downstream clients should handle 403 gracefully
   but not depend on receiving it.
+
+  Update (2026-12-01): `POST /world/blocks` returned HTTP 403 with
+  `{"success": false, "error": "access_denied"}` for the test user, so a
+  403 with this body does occur on at least one route.
 content:
   application/json:
     schema:

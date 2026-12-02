@@ -1,0 +1,30 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator Template - Create
+description: 'Create body for `PUT /template`. Scoped to the authenticated user.
+
+
+  Body shape verified against the live API on 2026-12-01.'
+required:
+- title
+- description
+- entityType
+- sectionTitle
+properties:
+  title:
+    type: string
+    example: Probe Template
+  description:
+    type: string
+  entityType:
+    type: string
+    example: Article
+    description: Accepted as `Article` and `Character`. Not validated.
+  sectionTitle:
+    type: string
+  buttonTitle:
+    type: string
+  genre:
+    type: string

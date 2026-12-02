@@ -1,6 +1,6 @@
 type: object
 title: Era Reference Schema
-description: The basic era reference schema with the core metadata
+description: 'The basic era reference schema with the core metadata. Read-only through the public API (2026-12-01): eras appear in the timeline read at granularity 2 and 3 with these fields only. The public read does not return the era date range or colour (year, endingYear, utdStart, utdEnd, backgroundColor), even for eras the web UI created with those values.'
 properties:
   id: 
     type: string

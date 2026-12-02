@@ -1,0 +1,45 @@
+# Authored from live-probe captures (2026-12-01). Verified: PUT with title, year and world {id} (200). Without
+# world: 422 "No World Id Provided". Without year: 422 "missing required field 'year'".
+type: object
+title: History - Create
+description: 'Request body for `PUT /history`. Verified 2026-12-01: `year` and `world: {id}` are required (each missing field returned 422). `world` as a top-level `worldId` is rejected. `timelines: [{id}]` attaches the event to a timeline on create (verified).'
+required:
+  - title
+  - year
+  - world
+properties:
+  title:
+    type: string
+    example: Probe event
+  year:
+    type: string
+    example: "1"
+  endingYear:
+    type: string
+    example: "2"
+  world:
+    type: object
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        format: uuid
+  state:
+    type: string
+    enum: [ public, private ]
+  significance:
+    type: integer
+  displayRange:
+    type: boolean
+  timelines:
+    type: array
+    items:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+additionalProperties: true

@@ -11,18 +11,22 @@ properties:
   subscribergroups:
     type: array
     items:
-      id:
-        type: string
-        format: uuid
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
   tags: 
     type: string
     example: "tag,tag2"
   histories:
     type: array
     items:
-      id:
-        type: string
-        format: uuid
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
   description:
     type: string
     example: "Description"
@@ -59,6 +63,7 @@ properties:
         type: integer
         format: int32
   eras:
+    description: 'Accepted but ignored on create (2026-12-01). `PUT /timeline` with an `eras` array returned 200, but the new timeline reads back `eras` as null at granularity 2 and 3. No era was stored. PATCH with `eras` returns HTML 500 (see timeline.update.yml).'
     type: array
     items:
       type: object

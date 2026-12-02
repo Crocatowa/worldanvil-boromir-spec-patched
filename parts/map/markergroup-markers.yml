@@ -18,7 +18,18 @@ markergroup-markers:
             $ref: '../schemas/limit.yml#/General'
     responses:
       '200':
-        description: ''
+        description: 'Envelope with success and entities (verified 2026-12-02).'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: 'schemas/marker.ref.yml'
       '400':
         $ref: '../responses/BadRequest.yml'
       '401':

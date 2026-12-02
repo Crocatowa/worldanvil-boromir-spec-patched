@@ -5,7 +5,7 @@ manuscript-tag:
     summary: Read Manuscript Tag
     description: |-
       Get the data of a single manuscript tag.  
-      Granularity range is -1 to 2.
+      Granularity range is -1 to 3 (verified 2026-12-01: granularity 3 returns 200).
     operationId: readManuscriptTag
     parameters:
       - name: id
@@ -18,13 +18,30 @@ manuscript-tag:
         schema:
           type: string
           example: '-1'
+          enum: [ '-1', '0', '1', '2', '3' ]
     requestBody:
       content:
         text/plain:
           example: ''
     responses:
       '200':
-        description: ''
+        description: 'The requested resource. Schema verified 2026-12-01 against a VAL- probe at granularities -1 to 3.'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/manuscript-tag.ref.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
   put:
     tags:
       - Manuscript Tag
@@ -55,6 +72,18 @@ manuscript-tag:
     responses:
       '200':
         description: ''
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
   delete:
     tags:
       - Manuscript Tag
@@ -76,6 +105,18 @@ manuscript-tag:
     responses:
       '200':
         description: ''
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'
   patch:
     tags:
       - Manuscript Tag
@@ -102,3 +143,15 @@ manuscript-tag:
     responses:
       '200':
         description: ''
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

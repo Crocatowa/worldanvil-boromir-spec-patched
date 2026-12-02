@@ -1,0 +1,85 @@
+# Union of keys observed at granularities -1, 0, 1, 2, 3.
+type: object
+title: ManuscriptVersion Reference Schema
+description: 'Verified 2026-12-01 against a VAL- probe. Fields that are absent at a granularity are noted. Spec previously had no GET 200 schema for this resource (except ManuscriptRef for the list item).'
+properties:
+  activePart:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  creationDate:
+    description: 'Not returned at granularity -1.'
+    allOf:
+      - $ref: '../../schemas/date-envelope.yml'
+  entityClass:
+    type: string
+    enum: [ ManuscriptVersion ]
+  folderId:
+    type: string
+  icon:
+    type: string
+  id:
+    type: string
+  isDraft:
+    type: boolean
+    nullable: true
+  isEditable:
+    type: boolean
+  isWip:
+    type: boolean
+    nullable: true
+  manuscript:
+    type: object
+    additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  parts:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  plots:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  position:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    enum: [ public, private ]
+  stats:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  success:
+    type: boolean
+  tags:
+    type: string
+    nullable: true
+    description: 'Verified 2026-12-01: object {} at granularity -1; array at granularity 2 and 3 when tags exist. Spec previously declared object only.'
+  title:
+    type: string
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
+  url:
+    type: string
+    nullable: true
+  wordcount:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'

@@ -2,7 +2,7 @@ BaseReference:
   type: object
   properties:
     id:
-      type: integer
+      type: string
       format: uuid
       example: "7bdc218a-6303-4d6e-b06a-211e6d515c29"
       readOnly: true

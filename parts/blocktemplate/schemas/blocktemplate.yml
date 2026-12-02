@@ -40,6 +40,8 @@ BlockTemplateRef:
       readOnly: true
     subscribergroups:
       type: array
+      items:
+        $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
       readOnly: true
       example: []
     folderId:
@@ -59,11 +61,11 @@ BlockTemplateReturnRef:
       title: Block Template - GR -1
       properties:
         isEditable:
-          type: string
+          type: boolean
           nullable: true
           readOnly: true
         success:
-          type: string
+          type: boolean
           nullable: true
           readOnly: true
 BlockTemplate:
@@ -89,7 +91,7 @@ BlockTemplate:
           enum: [json, yaml]
         formSchema:
           type: string
-          format: [json, yaml]
+          description: Form schema as a JSON or YAML string. The parser is given by formSchemaParser.
         formDisplayStructure: 
           type: string
           nullable: true
@@ -168,3 +170,12 @@ BlockTemplateCreate:
         - formSchemaParser
         - formSchema
         - RPGSRD
+      properties:
+        RPGSRD:
+          type: object
+          description: 'Verified 2026-12-02: create with `{"id": 1}` returned 200. The id is the rpgsystem id.'
+          required:
+            - id
+          properties:
+            id:
+              type: integer

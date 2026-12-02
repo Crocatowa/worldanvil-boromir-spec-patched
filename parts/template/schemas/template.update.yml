@@ -1,0 +1,10 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator Template - Update
+description: Request body for `PATCH /template`. Only `title` is verified (live probe 2026-12-01). Other fields are not verified.
+properties:
+  title:
+    type: string
+additionalProperties: true

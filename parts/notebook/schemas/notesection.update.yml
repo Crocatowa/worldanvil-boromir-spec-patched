@@ -16,6 +16,7 @@ properties:
     type: integer
     format: int32
   notebook:
+    description: 'PATCH returned HTML 500 for the same and for a different valid notebook id (verified 2026-12-02). Not writable.'
     type: object
     properties:
       id: 

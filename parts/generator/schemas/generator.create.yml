@@ -1,0 +1,26 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator - Create
+description: 'Create body for `PUT /generator`. Scoped to the authenticated user.
+
+
+  Body shape verified against the live API on 2026-12-01.'
+required:
+- title
+- description
+- type
+properties:
+  title:
+    type: string
+    example: Probe Generator
+  description:
+    type: string
+  type:
+    type: string
+    example: list
+    description: Accepted as `list`, `table`, `text`. Not validated beyond presence.
+  genre:
+    type: string
+    example: Fantasy

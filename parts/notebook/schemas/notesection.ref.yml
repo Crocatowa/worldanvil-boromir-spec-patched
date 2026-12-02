@@ -30,6 +30,21 @@ properties:
     items:
       $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
     example: []
+  folderId:
+    type: string
+    format: uuid
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
   isEditable: 
     type: boolean
     readOnly: true

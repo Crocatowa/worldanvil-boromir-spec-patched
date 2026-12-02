@@ -1,0 +1,135 @@
+# Union of keys observed at granularities -1, 0, 1, 2, 3.
+type: object
+title: ManuscriptPart Reference Schema
+description: 'Verified 2026-12-01 against a VAL- probe. Fields that are absent at a granularity are noted. Spec previously had no GET 200 schema for this resource (except ManuscriptRef for the list item).'
+properties:
+  beats:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  content:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  entityClass:
+    type: string
+    enum: [ ManuscriptPart ]
+  folderId:
+    type: string
+  icon:
+    type: string
+    nullable: true
+  id:
+    type: string
+  image:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  isDraft:
+    type: boolean
+    nullable: true
+  isEditable:
+    type: boolean
+  isExpanded:
+    type: boolean
+    description: 'Not returned at granularity -1.'
+  isWip:
+    type: boolean
+    nullable: true
+  label:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  likes:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  notes:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  parent:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  position:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  povCharacter:
+    type: object
+    additionalProperties: true
+    nullable: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  publicationDate:
+    description: 'Not returned at granularity -1.'
+    allOf:
+      - $ref: '../../schemas/date-envelope.yml'
+  richMediaUrl:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  sceneDuration:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  sceneImportance:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  sceneTimeOfDay:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  sceneType:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+    enum: [ public, private ]
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  success:
+    type: boolean
+  synopsis:
+    type: string
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  tags:
+    type: object
+    additionalProperties: true
+    description: 'Verified 2026-12-01: object {} at granularity -1; array at granularity 2 and 3 when tags exist. Spec previously declared object only.'
+  title:
+    type: string
+  type:
+    type: string
+    description: 'Not returned at granularity -1.'
+  updateDate:
+    $ref: '../../schemas/date-envelope.yml'
+  url:
+    type: string
+  version:
+    type: object
+    additionalProperties: true
+    description: 'Not returned at granularity -1, 0, 1.'
+  viewcount:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'
+  wordcount:
+    type: integer
+    nullable: true
+    description: 'Not returned at granularity -1.'

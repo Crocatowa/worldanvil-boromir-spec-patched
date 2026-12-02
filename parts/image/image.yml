@@ -43,12 +43,30 @@ image:
   put:
     tags:
       - Image
-    summary: Create Image (NYI)
-    description: This is not yet available. It is currently not possible to upload image binaries via the API.
+    summary: Create Image
+    description: 'Create an image record. Verified 2026-12-01: filename, state, isFeatured and data are required (200 once all four are sent). The server replaces filename with a generated name. The API does not upload image binaries; the record has no binary behind it (the read shows an empty extension).'
     operationId: createImage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/image.create.yml'
     responses:
       '200':
-        description: ''
+        description: 'The created image record. Verified: integer id, title and slug.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                title:
+                  type: string
+                slug:
+                  type: string
+                  nullable: true
       '400':
         $ref: '../responses/BadRequest.yml'
       '401':

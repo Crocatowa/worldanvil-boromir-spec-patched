@@ -39,6 +39,8 @@ VariableCollectionRef:
       readOnly: true
     subscribergroups:
       type: array
+      items:
+        $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
       example: []
       readOnly: true
     folderId:

@@ -1,0 +1,52 @@
+# Route validated live (2026-12-01): POST /user/custom_article_templates?id=<user id> returns 200 with the
+# standard `entities` envelope and one item for the probe user (a template created during the 2026-12-01
+# probe). The item shape is in schemas/custom-article-template.list-item.yml.
+user-custom-article-templates:
+  post:
+    tags:
+      - Custom Article Template
+    summary: List Custom Article Templates By User
+    description: >-
+      Retrieve the custom article templates owned by a user. Verified 2026-12-01 with the probe user,
+      which returned one template. Use offset to skip the first n elements, and limit to specify the
+      maximum number of elements to retrieve.
+    operationId: listCustomArticleTemplatesByUser
+    parameters:
+      - name: id
+        in: query
+        required: true
+        description: 'The user id.'
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/limit.yml#/General'
+    responses:
+      '200':
+        description: 'The list of custom article templates for the user.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: 'schemas/custom-article-template.list-item.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

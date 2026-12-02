@@ -13,8 +13,9 @@ properties:
     type: string
     example: "Note Content"
   importance: 
-    type: string
+    type: integer
     nullable: true
+    description: 'Verified 2026-12-02: a string PATCH returned 200 but did not persist; read back integer 0.'
   color: 
     type: string
     nullable: true
@@ -62,6 +63,11 @@ properties:
       id:
         type: string
         format: uuid
+  type:
+    type: string
+    example: note
+    description: Required by the API. `note` was accepted on create (2026-12-01). Read back as `default`.
 required:
-  - title
+  - content
+  - type
   - notesection

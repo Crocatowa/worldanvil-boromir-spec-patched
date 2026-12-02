@@ -1,0 +1,60 @@
+# Child reference inside a campaign (sessions, parties, logEntries, characters).
+# Observed 2026-12-01 in a campaign read at granularity 2 and 3 (2 sessions, 1 party, 3 log entries, 1 character).
+# Standalone routes for these entities do not exist: GET /session, /party, /logentry, /character
+# answer HTML 404 (see docs/api-expansion-cross-reference-2026-12.md).
+type: object
+title: Campaign Child Reference
+description: Short reference to a Session, Party, LogEntry or Character inside a campaign. `id`, `title` and `entityClass` have a value on all four types (2026-12-01). Most other fields are null on some of the four types.
+properties:
+  id:
+    type: string
+    format: uuid
+  title:
+    type: string
+  slug:
+    type: string
+    nullable: true
+    description: "Null on session, party and log entry references (2026-12-01). String on the character reference."
+  state:
+    type: string
+    nullable: true
+    description: "Observed values: `preparation` and `concluded` (session), `public` and `private` (log entry), `visible` (character). Null on the party reference (2026-12-01)."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  entityClass:
+    type: string
+    description: "Observed values: `Session`, `Party`, `LogEntry`, `Character`."
+  icon:
+    type: string
+    nullable: true
+    description: "String on the character reference (`fa-solid fa-mask`). Null on the others (2026-12-01)."
+  url:
+    type: string
+    nullable: true
+    description: "String on the party and character references. Null on the session and log entry references (2026-12-01)."
+  subscribergroups:
+    description: "Observed as an empty array on the session, log entry and character references, and as an object on the party reference (one sample). Both shapes are allowed here."
+    oneOf:
+      - type: array
+        items:
+          type: object
+          additionalProperties: true
+      - type: object
+        additionalProperties: true
+  folderId:
+    type: string
+    nullable: true
+    description: "String on the session and character references (`-1`). Null on the party and log entry references (2026-12-01)."
+  tags:
+    type: string
+    nullable: true
+    description: "Empty string on the log entry reference. Null on the others (2026-12-01)."
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+additionalProperties: true

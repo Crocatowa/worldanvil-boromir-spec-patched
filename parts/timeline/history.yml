@@ -23,7 +23,7 @@ history:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/history.ref.yml'
                 - $ref: 'schemas/history.zero.yml'
                 - $ref: 'schemas/history.one.yml'
@@ -44,13 +44,14 @@ history:
     tags:
       - History
     summary: Create History
-    description: Create a historical event. The title, year and world are required fields. Check all the fields in the schema definition. To add an event to a timeline you have to update the timeline object.
+    description: 'Create a historical event. The title, year and world are required fields. Verified 2026-12-01: `world: {id: <world id>}` creates the event (200). A top-level `worldId` is rejected with 422 "No World Id Provided". To add an event to a timeline, either pass `timelines: [{id: <timeline id>}]` on create (verified 2026-12-01: 200, and the event appears in the timeline `histories` at granularity 2), or PATCH the timeline with `histories: [{id}]` (verified).'
     operationId: createHistory
     requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: 'schemas/history.ref.yml'
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: 'schemas/history.create.yml'
     responses:
       '200':
         description: 'The reference object of the created historical event.'

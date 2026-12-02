@@ -1,19 +1,15 @@
 type: object
-title: Chronicle - Update (Stub)
-description: |
-  STUB SCHEMA — the upstream file at
-  `parts/timeline/schemas/chronicle.update.yml` is published as a
-  0-byte file on the World Anvil CDN. This project cannot infer the
-  intended shape without a live probe against `PATCH /chronicle`.
-
-  This stub is deliberately empty (no properties, additionalProperties
-  allowed) so that ref resolution succeeds and the rest of the spec
-  validates. It should be replaced with a real schema once a probe
-  determines which fields WA accepts.
-
-  Referenced by: `PATCH /chronicle` (parts/timeline/chronicle.yml).
-  Sibling ref: `chronicle.ref.yml` (the GET response shape) is a
-  reasonable starting point for what the update body might contain
-  (title, slug, state, isWip, isDraft, folderId, tags, subscribergroups)
-  but this must be confirmed empirically.
+title: Chronicle Update Schema
+description: 'Verified 2026-12-01 by PATCH on a probe chronicle. Stored and read back: title, state and description. Accepted with HTTP 200 but not stored: tags, isDraft, and unknown fields. folderId was accepted with 200 but the probe value matched the existing one, so persistence is not confirmed. slug returned HTML 500 and is not writable.'
+properties:
+  title:
+    type: string
+    example: "Probe chronicle renamed"
+  state:
+    type: string
+    enum: [ public, private ]
+  description:
+    type: string
+  folderId:
+    type: string
 additionalProperties: true

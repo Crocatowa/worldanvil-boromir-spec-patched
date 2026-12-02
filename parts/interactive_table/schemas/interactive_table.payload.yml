@@ -1,0 +1,38 @@
+# Authored from live-probe captures (2026-12-01). Every rule below was tested against the live API in the test world.
+# Source of the field list: a reverse-engineered spec posted to WA's Discord (2026-11-27). Only what is marked verified
+# here has been checked against the server.
+type: object
+title: Interactive Table Payload
+description: 'The decoded `payload` of an interactive table. Verified 2026-12-01: the server stores and returns `options`, `columns` and `rows` exactly as sent (round-trip at granularities 2 and 3), including a roll cell with `max: null`. The server does not require any of the three keys (a payload without `rows` was stored and returned without `rows`). An empty payload object is returned as an empty array [] (verified 2026-12-01). The server does not fill in defaults (a payload without `options` was stored without `options`). The server does not reject an invalid `sortDir` value or a roll cell given as a plain string. Required fields in the source spec are not enforced.'
+properties:
+  options:
+    type: object
+    description: 'Table display options. Not filled with defaults by the server (verified).'
+    properties:
+      showTitle:
+        type: boolean
+      rollable:
+        type: boolean
+        description: 'Shows the Roll button.'
+      search:
+        type: boolean
+      maxSize:
+        type: integer
+        description: 'Row limit. 0 was stored as sent. Other values not verified.'
+      showHeaderRow:
+        type: boolean
+      affixHeaderRow:
+        type: boolean
+      showDescription:
+        type: boolean
+        description: 'When true, the table description is shown above the table. Verified that the description round-trips.'
+  columns:
+    type: array
+    description: 'Column definitions. Stored and returned as sent (verified).'
+    items:
+      $ref: 'interactive_table.column.yml'
+  rows:
+    type: array
+    description: 'Row values. Stored and returned as sent (verified). A row without `_id` was accepted (verified).'
+    items:
+      $ref: 'interactive_table.row.yml'

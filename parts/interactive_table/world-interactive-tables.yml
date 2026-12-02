@@ -1,0 +1,66 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+world-interactive-tables:
+  post:
+    tags:
+    - Interactive Table
+    summary: List Interactive Tables
+    description: 'Paged list of interactive tables. Scoped to a world. Body carries `limit`/`offset` as integers. Verified 2026-12-01: `limit` 3 returned 3 items, `offset` 10 returned none for a 10-table world. `limit` 101 was accepted (200) and returned all 10 tables, so no 100-item or 50-item cap is enforced. The cap is not established.'
+    operationId: listInteractiveTablesByWorld
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the world to list interactive tables from.
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      description: 'Detail level. Verified values: `2` (list items) and `3` (full detail). Other values are not verified.'
+      schema:
+        type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              limit:
+                type: integer
+                minimum: 1
+                default: 50
+                description: 'No maximum verified. Values 3, 100 and 101 were accepted.'
+              offset:
+                type: integer
+                minimum: 0
+                default: 0
+    responses:
+      '200':
+        description: The page of entities.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: schemas/interactive_table.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml

@@ -20,12 +20,14 @@ properties:
     type: integer
     format: int32
   cover:
+    description: 'An image id. Image 7812044 persisted (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: integer
         format: int32
   campaign:
+    description: 'A real campaign id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:

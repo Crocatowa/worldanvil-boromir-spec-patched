@@ -19,14 +19,13 @@ user:
           type: string
           enum: ['-1', '0', '2']
           example: '-1'
-    requestBody:
     responses:
       '200':
         description: 'A user object. The included fields depend on the chosen granularity.'
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/user.ref.yml'
                 - $ref: 'schemas/user.zero.yml'
                 - $ref: 'schemas/user.two.yml'
@@ -63,8 +62,10 @@ user:
     responses:
       '200':
         description: 'Returns the basic reference object of the updated user.'
-        schema:
-          $ref: 'schemas/user.ref.yml'
+        content:
+          application/json:
+            schema:
+              $ref: 'schemas/user.ref.yml'
       '400':
         $ref: '../responses/BadRequest.yml'
       '401':

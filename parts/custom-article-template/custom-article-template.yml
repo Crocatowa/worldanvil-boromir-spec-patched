@@ -1,0 +1,147 @@
+# Authored from live-probe captures (2026-12-01). Verified: PUT create (title only), GET at
+# granularity -1, 0, 1, 2 and 3, PATCH (title), DELETE (?id=) and read-after-delete (404).
+# Not in the Kotlin or pywaclient client, and not in the published WA spec. Found by the 2026-12-01
+# route sweep (scripts/wa-route-sweep.py) from the EntityClass enum. See
+# docs/api-expansion-cross-reference-2026-12.md.
+custom-article-template:
+  get:
+    tags:
+    - Custom Article Template
+    summary: Read Custom Article Template
+    description: Read one custom article template by id. Verified live 2026-12-01 at all five granularities.
+    operationId: readCustomArticleTemplate
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    - name: granularity
+      in: query
+      required: false
+      description: 'Detail level. Verified 200 for `-1`, `0`, `1`, `2` and `3` (2026-12-01). Fields that are absent at `-1` are marked in the schema.'
+      schema:
+        type: string
+        enum: [ '-1', '0', '1', '2', '3' ]
+    responses:
+      '200':
+        description: The requested entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/custom-article-template.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+  put:
+    tags:
+    - Custom Article Template
+    summary: Create Custom Article Template
+    description: 'Create a new custom article template. `title` is the only field the API required (2026-12-01: `{}` returns 422 "missing required field title"). A `world` key in the body was accepted but ignored: the template was not returned by `POST /world/custom_article_templates` for that world.'
+    operationId: createCustomArticleTemplate
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/custom-article-template.create.yml
+    responses:
+      '200':
+        description: The created entity (partial).
+        content:
+          application/json:
+            schema:
+              $ref: schemas/custom-article-template.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  patch:
+    tags:
+    - Custom Article Template
+    summary: Update Custom Article Template
+    description: Update an entity. Only `title` is verified (live probe 2026-12-01).
+    operationId: updateCustomArticleTemplate
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: schemas/custom-article-template.update.yml
+    responses:
+      '200':
+        description: The updated entity.
+        content:
+          application/json:
+            schema:
+              $ref: schemas/custom-article-template.ref.yml
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+  delete:
+    tags:
+    - Custom Article Template
+    summary: Delete Custom Article Template
+    description: Delete an entity by id. Irreversible. Verified on a throwaway entity (2026-12-01); a read after delete returns 404 `resource_not_found`.
+    operationId: deleteCustomArticleTemplate
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the entity.
+      schema:
+        type: string
+        format: uuid
+    responses:
+      '200':
+        description: Deleted.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml

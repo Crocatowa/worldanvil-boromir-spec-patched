@@ -1,0 +1,23 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Random Generator Router - Create
+description: 'Create body for `PUT /router`. Scoped to the authenticated user.
+
+
+  Body shape verified against the live API on 2026-12-01.'
+required:
+- title
+- description
+- entityType
+properties:
+  title:
+    type: string
+    example: Probe Router
+  description:
+    type: string
+  entityType:
+    type: string
+    example: Article
+    description: Accepted as `Article` and `Character`. Not validated.

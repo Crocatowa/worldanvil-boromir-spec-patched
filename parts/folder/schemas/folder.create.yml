@@ -17,6 +17,7 @@ required:
   - title
   - entityType
   - world
+  - parent
 properties:
   title:
     type: string
@@ -53,9 +54,10 @@ properties:
         description: 'Id of the parent world.'
   parent:
     description: |
-      Optional. Parent folder reference. Use `{"id": "-1"}` to place
-      the new folder at the world root; use another folder's UUID id
-      to nest it. Omit to default to the root.
+      Parent folder reference. Use `{"id": "-1"}` to place the new folder at
+      the world root (verified 2026-12-02: 200). Omitting `parent` returns 422
+      "missing required field 'parent'" (verified). A nil UUID returns a 422 SQL
+      integrity error.
     type: object
     properties:
       id:

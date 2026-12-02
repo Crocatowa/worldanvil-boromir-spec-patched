@@ -1,0 +1,31 @@
+# Authored from live-probe captures (2026-12-01). Verified: GET (granularity 2/3),
+# PUT create body, PATCH (title), DELETE (?id=), POST list. See
+# docs/api-expansion-cross-reference-2026-12.md for evidence.
+type: object
+title: Board Post - Create
+description: 'Create body for `PUT /boardpost`. `parent` is rejected on create. Attaching a post to a board is not covered by this verified body.
+
+
+  Body shape verified against the live API on 2026-12-01.'
+required:
+- title
+- postType
+- worldId
+properties:
+  title:
+    type: string
+    example: Probe Post
+  postType:
+    type: string
+    example: text
+    description: Accepted as text, post, discussion, thread. Not echoed on read. Bogus values are accepted too.
+  worldId:
+    type: string
+    format: uuid
+  contents:
+    type: string
+  ooc:
+    type: boolean
+    description: Sent as boolean. Read back as the string "1".
+  actorDisplayName:
+    type: string

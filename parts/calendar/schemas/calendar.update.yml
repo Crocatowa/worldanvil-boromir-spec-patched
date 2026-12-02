@@ -10,19 +10,24 @@ properties:
   slug:
     type: string
     nullable: true
+    description: 'PATCH returned HTML 500 (verified 2026-12-01). Not writable.'
   description:
     type: string
     nullable: true
   state:
+    description: 'PATCH accepted (200) but did not persist (read back null, verified 2026-12-01).'
     type: string
     nullable: true
   isWip:
+    description: 'PATCH accepted (200) but did not persist (read back null, verified 2026-12-01).'
     type: boolean
     nullable: true
   isDraft:
+    description: 'PATCH accepted (200) but did not persist (read back null, verified 2026-12-01).'
     type: boolean
     nullable: true
   tags:
+    description: 'PATCH accepted (200) but did not persist (read back null, verified 2026-12-01).'
     type: string
     nullable: true
   parent:

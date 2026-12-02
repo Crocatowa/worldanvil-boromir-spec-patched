@@ -58,6 +58,14 @@ properties:
   isSelected: 
     type: integer
     format: int32
+  editor:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
+  activeNoteId:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
   isEditable: 
     type: boolean
     readOnly: true

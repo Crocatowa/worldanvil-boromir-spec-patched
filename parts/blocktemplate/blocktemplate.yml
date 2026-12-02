@@ -47,7 +47,6 @@ blocktemplate:
     summary: Create Block Template
     description: Create a new statblock template. Check the schema for the required and optional fields.
     operationId: createBlockTemplate
-    parameters:
     requestBody:
       content:
         application/json:

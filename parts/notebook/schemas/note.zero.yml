@@ -49,20 +49,28 @@ properties:
     type: string
     example: "Note Content"
   importance: 
-    type: string
+    type: integer
     nullable: true
+    description: 'Verified 2026-12-02: a string PATCH returned 200 but did not persist; read back integer 0.'
   creationDate:
     $ref: '../../schemas/date-envelope.yml'
   color: 
     type: string
     nullable: true
   weight: 
-    type: string
-    nullable: true
+    type: integer
+    format: int32
   isSelected: 
     type: integer
     format: int32
     enum: [ 0, 1 ]
+  editor:
+    type: string
+    nullable: true
+    description: Null in all 2026-12-01 captures. Type not verified.
+  type:
+    type: string
+    description: "Created with `type: note` (required on create). Read back as `default` (2026-12-01)."
   isEditable: 
     type: boolean
     readOnly: true

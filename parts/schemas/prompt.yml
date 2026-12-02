@@ -8,49 +8,51 @@ PromptRef:
       type: string
       format: uuid
       nullable: false
-      isReadOnly: true
+      readOnly: true
     title: 
       type: string
       example: "Worldbuilding Prompt Name"
-      isReadOnly: true
+      readOnly: true
     slug: 
       type: string
       nullable: true
-      isReadOnly: true
+      readOnly: true
     state: 
       type: string
       nullable: true
-      isReadOnly: true
+      readOnly: true
     isWip: 
       type: boolean
       nullable: true
-      isReadOnly: true
+      readOnly: true
     isDraft: 
       type: boolean
       nullable: true
-      isReadOnly: true
+      readOnly: true
     entityClass: 
       type: string
       enum: [ Prompt ]
-      isReadOnly: true
+      readOnly: true
     icon: 
       type: string
-      isReadOnly: true
+      readOnly: true
     url: 
       type: string
       nullable: true
-      isReadOnly: true
+      readOnly: true
     subscribergroups:
       type: array
+      items:
+        $ref: '../subscribergroup/schemas/subscribergroup.ref.yml'
       example: []
-      isReadOnly: true
+      readOnly: true
     folderId: 
       type: string
       nullable: true
-      isReadOnly: true
+      readOnly: true
     tags: 
       type: string
       nullable: true
-      isReadOnly: true
+      readOnly: true
     updateDate: 
       $ref: 'date-envelope.yml'

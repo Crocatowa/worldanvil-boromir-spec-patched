@@ -17,14 +17,14 @@ notesection:
         required: true
         schema:
           type: string
-          enum: [ '-1', '0', '2']
+          enum: [ '-1', '0', '1', '2', '3']
     responses:
       '200':
         description: "The notesection object. The included fields depend on the chosen granularity."
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/notesection.ref.yml'
                 - $ref: 'schemas/notesection.zero.yml'
                 - $ref: 'schemas/notesection.two.yml'

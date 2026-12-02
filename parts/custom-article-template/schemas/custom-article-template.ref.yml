@@ -1,0 +1,118 @@
+# Authored from live-probe captures (2026-12-01): GET /custom_article_template at granularity -1, 0, 1, 2 and 3.
+# Key union across all five granularities: 30 keys. Keys absent at -1 are marked in their descriptions.
+# Null-only fields are typed as nullable string ("Type not verified") unless a sibling schema shows another type.
+type: object
+title: Custom Article Template Reference Schema
+properties:
+  id:
+    type: string
+    format: uuid
+  title:
+    type: string
+    example: Probe custom template
+  entityClass:
+    type: string
+    example: CustomArticleTemplate
+  identifier:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. `probe-custom-template` at 0-3 on the 2026-12-01 sample. Not derived from the title (the title was `Probe custom template`)."
+  relatedTemplateType:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. `article` at 0-3 (2026-12-01 sample)."
+  isShared:
+    type: boolean
+    description: "Absent at granularity -1. `false` at 0-3 (2026-12-01 sample)."
+  author:
+    type: object
+    additionalProperties: true
+    description: "Absent at granularity -1 and 0-1. A user reference at 2-3 (2026-12-01 sample)."
+  slug:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  state:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  icon:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  url:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  tags:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isDraft:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  isWip:
+    type: boolean
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  folderId:
+    type: string
+    nullable: true
+    description: "Null in all 2026-12-01 captures. Type inferred from sibling schemas."
+  updateDate:
+    $ref: ../../schemas/date-envelope.yml
+  subscribergroups:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  isEditable:
+    type: boolean
+  content:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  cssClass:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  description:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  displayCss:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  displayHtml:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  footnotes:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  fullfooter:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  sidebarcontent:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  sidebarcontentbottom:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  sidepanelcontent:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  sidepanelcontenttop:
+    type: string
+    nullable: true
+    description: "Absent at granularity -1. Null in all 2026-12-01 captures. Type not verified."
+  success:
+    type: boolean
+additionalProperties: true

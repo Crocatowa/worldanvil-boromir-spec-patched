@@ -23,7 +23,7 @@ markertype:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/markertype.ref.yml'
                 - $ref: 'schemas/markertype.zero.yml'
                 - $ref: 'schemas/markertype.two.yml'
@@ -45,7 +45,6 @@ markertype:
     summary: Create Marker Type
     description: Create a custom marker type (pin). The title is the only required field. Check all the fields in the schema definition.
     operationId: createMarkerType
-    parameters:
     requestBody:
       content:
         application/json:

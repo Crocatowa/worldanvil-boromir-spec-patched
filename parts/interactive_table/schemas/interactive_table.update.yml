@@ -1,0 +1,19 @@
+# Authored from live-probe captures (2026-12-01). Verified: PATCH title; PATCH description and state (200, both
+# read back); PATCH payload replaces every column and row (200).
+type: object
+title: Interactive Table - Update
+description: 'Request body for `PATCH /interactive_table`. Verified 2026-12-01: `title`, `description` and `state` are stored and read back. A `payload` in the PATCH replaces all columns and rows. `slug` is not verified here.'
+properties:
+  title:
+    type: string
+  state:
+    type: string
+    enum: [ public, private ]
+  description:
+    type: string
+  payload:
+    description: 'Replaces every column and row in the table (verified). JSON string or object, as on create.'
+    oneOf:
+      - type: string
+      - $ref: 'interactive_table.payload.yml'
+additionalProperties: true

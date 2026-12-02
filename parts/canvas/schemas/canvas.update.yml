@@ -1,0 +1,20 @@
+# Authored from live-probe captures (2026-12-01), test world. Verified: PATCH title (200, read back), PATCH state
+# (200, read back as private), PATCH data (200, read back at granularity 3), PATCH description (200, but not returned
+# by any granularity read), unknown field bogusField (200, dropped).
+type: object
+title: Canvas - Update
+description: 'Request body for `PATCH /canvas?id=`. Verified 2026-12-01: `title`, `state` and `data` are stored and read back. `description` is accepted with 200 but the reads at granularity 2 and 3 do not return it, so its storage is not confirmed. Unknown fields are accepted and dropped.'
+properties:
+  title:
+    type: string
+    example: "Probe canvas renamed"
+  state:
+    type: string
+    enum: [ public, private ]
+  description:
+    type: string
+    description: 'Accepted by PATCH (200). Not returned by reads; storage not confirmed.'
+  data:
+    type: object
+    description: 'Canvas content (see canvas.data.yml). Stored as sent: `{"pages": []}` read back at granularity 3 (verified).'
+additionalProperties: true

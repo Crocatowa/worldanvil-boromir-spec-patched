@@ -101,11 +101,6 @@ properties:
     $ref: '../../article/schemas/article.yml#/ArticleRef'
   world:
     $ref: '../../world/schemas/world.ref.yml'
-  markers:
-    type: array
-    items:
-      $ref: 'marker.ref.yml'
-    example: []
   isEditable: 
     type: boolean
     readOnly: true

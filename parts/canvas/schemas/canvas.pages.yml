@@ -1,26 +1,23 @@
 type: object
-properties: 
-  page: 
+properties:
+  page:
     type: object
-    properties: 
-      id: 
+    properties:
+      id:
         type: string
         example: page
-      name: 
+      name:
         type: string
         example: Page 1
-      shapes: 
+      shapes:
         type: object
-        additionalProperties: false
-        patternProperties:
-          '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$':
-            type: object
-            description: A shape object.
-            properties:
-              oneOf:
-                - $ref: 'canvas.shape.type.draw.yml'
-                - $ref: 'canvas.shape.type.arrow.yml'
-                - $ref: 'canvas.shape.type.sticky.yml'
-                - $ref: 'canvas.shape.type.text.yml'
-                - $ref: 'canvas.shape.type.block.yml'
-                - $ref: 'canvas.shape.type.rectangle.yml'
+        description: >-
+          Map of shape id (uuid) to shape object. The uuid key pattern is not
+          expressed in the schema because OpenAPI 3.0 has no patternProperties.
+        additionalProperties:
+          type: object
+          description: >-
+            A shape object. The shape types (draw, arrow, sticky, text, block, rectangle) are
+            not authored in this spec: the referenced canvas.shape.type.*.yml files were never
+            present in the repo. Leave the shape body open until the shapes are captured.
+          additionalProperties: true

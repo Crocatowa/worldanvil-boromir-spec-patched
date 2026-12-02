@@ -29,6 +29,8 @@ properties:
   paidsubscribers: 
     type: array
     items:
-      id: 
-        type: string
-        format: uuid
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid

@@ -2,6 +2,8 @@ type: object
 title: World Reference Schema - GR -1
 description: >-
   The most basic world schema, it just contains the most basic metadata. Is returned when the granularity is set to -1 and is used as a reference in the other schemas.
+required:
+  - entityClass
 properties:
   id: 
     type: string

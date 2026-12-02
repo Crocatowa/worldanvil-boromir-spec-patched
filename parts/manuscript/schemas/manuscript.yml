@@ -34,7 +34,7 @@ ManuscriptRef:
     icon:
       type: string
       readOnly: true
-      example: ["fa-solid fa-book"]
+      example: "fa-solid fa-book"
     url:
       type: string
       readOnly: true
@@ -48,9 +48,13 @@ ManuscriptRef:
       example: "-1"
       readOnly: true
     tags:
-      type: object
-      properties:
-      example: {}
+      description: 'Verified 2026-12-01: empty object {} at granularity -1; array at granularity 2 and 3 when tags exist. World list items may use either.'
+      oneOf:
+        - type: object
+        - type: array
+          items:
+            type: object
+            additionalProperties: true
       readOnly: true
     updateDate:
       $ref: '../../schemas/date-envelope.yml'

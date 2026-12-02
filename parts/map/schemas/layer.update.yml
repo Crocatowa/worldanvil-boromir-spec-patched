@@ -37,6 +37,7 @@ properties:
         type: string
         format: uuid
   group:
+    description: 'A real markergroup id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:

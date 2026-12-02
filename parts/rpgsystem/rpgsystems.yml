@@ -3,7 +3,7 @@ rpgsystems:
     tags:
       - RPG System
     summary: List RPG Systems
-    description: Retrieve a list of rpg systems.
+    description: 'Retrieve a list of rpg systems. No request body is needed (verified 2026-12-01: called with no body, 200). Sending limit and offset did not limit the result: both calls returned 835 entities.'
     operationId: listRpgSystems
     responses:
       '200':

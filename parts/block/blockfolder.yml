@@ -120,7 +120,7 @@ blockfolder:
       content:
         application/json:
           schema:
-            $ref: 'schemas/blockfolder.yml#/BlockFolder'
+            $ref: 'schemas/blockfolder.yml#/BlockFolderUpdate'
     responses:
       '200':
         description: 'Updated the block folder.'

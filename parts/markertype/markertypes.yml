@@ -8,7 +8,8 @@ markertypes:
     requestBody:
       content:
         application/json:
-          $ref: '../schemas/limit.yml#/General'
+          schema:
+            $ref: '../schemas/limit.yml#/General'
     responses:
       '200':
         description: 'The list of marker types within the limit at the offset.'

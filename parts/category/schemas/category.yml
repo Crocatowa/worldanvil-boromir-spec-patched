@@ -2,6 +2,8 @@ CategoryRef:
   type: object
   title: Category
   description: Basic identifying metadata of a category.
+  required:
+    - entityClass
   properties:
     id: 
       type: string
@@ -94,6 +96,7 @@ Category:
           $ref: '../../schemas/date-envelope.yml'
         views:
           type: integer
+          nullable: true
           example: null
           readOnly: true
 CategoryExtended:

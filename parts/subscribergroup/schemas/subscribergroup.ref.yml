@@ -31,6 +31,8 @@ properties:
     readOnly: true
   subscribergroups: 
     type: array
+    items:
+      $ref: 'subscribergroup.ref.yml'
     example: []
     readOnly: true
   folderId: 

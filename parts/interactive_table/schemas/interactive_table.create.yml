@@ -1,0 +1,40 @@
+# Authored from live-probe captures (2026-12-01). Verified: PUT with title and world (200), payload omitted (200),
+# payload as a JSON string and as an object (both 200, each returned in the form sent), state private (200),
+# folderId "-1" (200), description (200).
+type: object
+title: Interactive Table - Create
+description: 'Create body for `PUT /interactive_table`. Verified 2026-12-01. `payload` is optional. `state` defaults to `public` when omitted (verified). `folderId` is a folder uuid, or -1 (verified). `payload` may be a JSON string or an object; the server returns it in the form it was sent.'
+required:
+- title
+- world
+properties:
+  title:
+    type: string
+    example: Probe Table
+  world:
+    type: object
+    required:
+    - id
+    properties:
+      id:
+        type: string
+        format: uuid
+  state:
+    type: string
+    enum: [ public, private ]
+    default: public
+    description: 'Verified: `private` stored (200), and omitting it gives `public`.'
+  description:
+    type: string
+    description: 'BBCode shown above the table when `options.showDescription` is true. Stored as sent (verified).'
+  folderId:
+    description: 'Folder uuid, or -1 (verified: -1 returned as an integer on the create response).'
+    oneOf:
+      - type: string
+      - type: integer
+  payload:
+    description: 'The table content. Optional (verified). Accepted as a JSON string or as an object (verified both). See `interactive_table.payload.yml`.'
+    oneOf:
+      - type: string
+        description: 'JSON text of the payload object.'
+      - $ref: 'interactive_table.payload.yml'

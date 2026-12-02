@@ -2,12 +2,12 @@ General:
   type: object
   properties:
     limit:
-      type: string
+      type: integer
       minimum: 1
       maximum: 50
       example: 50
     offset:
-      type: string
+      type: integer
       minimum: 0
       example: 0
   required:
@@ -20,12 +20,12 @@ Articles:
     - offset
   properties:
     limit:
-      type: string
+      type: integer
       minimum: 1
       maximum: 50
       example: 50
     offset:
-      type: string
+      type: integer
       minimum: 0
       example: 0
     category:
@@ -50,12 +50,12 @@ Folders:
     - entityType
   properties:
     limit:
-      type: string
+      type: integer
       minimum: 1
       maximum: 50
       example: 50
     offset:
-      type: string
+      type: integer
       minimum: 0
       example: 0
     entityType:

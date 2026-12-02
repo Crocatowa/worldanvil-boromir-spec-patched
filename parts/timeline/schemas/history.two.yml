@@ -2,6 +2,41 @@ type: object
 title: History Reference Schema - GR 1
 description: Reference schema with all the metadata and content of the historical event.
 properties:
+  dayOfRecurrence:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  durationStartDay:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  durationStartWeekday:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  durationStartYear:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  endingSeconds:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  monthsRecurrence:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  recurrencePeriod:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  recurrenceUnit:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  seconds:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  stellarBodyPhase:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  stellarBodyRecurrence:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  type:
+    type: string
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was "historical".'
+    example: historical
+  weekdaysRecurrence:
+    description: 'Returned by the live API from granularity 0 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  recurringAlmanac:
+    description: 'Returned by the live API from granularity 1 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  militaryConflict:
+    description: 'Returned by the live API at granularity 2 (verified 2026-12-02). The probe value was null, so the type is not verified.'
+  parsedContent:
+    type: string
+    description: 'Returned by the live API at granularity 2 (verified 2026-12-02). The probe value was an empty string.'
   id: 
     type: string
     format: uuid
@@ -68,10 +103,11 @@ properties:
     format: int32
     example: 1
   minute: 
-    type: string
+    type: integer
     nullable: true
     format: int32
     example: 1
+    description: 'Read back as an integer (verified 2026-12-02).'
   endingYear: 
     type: string
     example: "2"

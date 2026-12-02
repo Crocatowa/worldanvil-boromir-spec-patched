@@ -7,6 +7,11 @@ WorldReference:
         ownership:
           type: string
           enum: [ owner ]
+        subscribergroups:
+          type: array
+          description: 'Returned by GET /user/worlds (verified 2026-12-02); not declared before.'
+          items:
+            $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
 WorldsByUser:
   type: object
   properties:

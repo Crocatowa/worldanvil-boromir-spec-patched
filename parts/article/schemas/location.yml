@@ -62,11 +62,11 @@ LocationFields:
     constructed:
       type: string
       nullable: true
-      example: 2020
+      example: "2020"
     ruined:
       type: string
       nullable: true
-      example: 2314
+      example: "2314"
     florafauna:
       type: string
       nullable: true

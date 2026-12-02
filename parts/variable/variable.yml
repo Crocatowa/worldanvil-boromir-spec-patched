@@ -4,8 +4,8 @@ variable:
       - Variable
     summary: Read Variable
     description: |-
-      Get the data of a single variable.  
-      Granularity range is -1 to 2.
+      Get the data of a single variable.
+      Granularity -1 returns the reference fields. Granularities 0, 1, 2 and 3 return the same fuller shape (verified 2026-12-02).
     operationId: readVariable
     parameters:
       - name: id
@@ -17,6 +17,7 @@ variable:
         in: query
         schema:
           type: string
+          enum: ['-1', '0', '1', '2', '3']
           example: '-1'
     requestBody:
       content:
@@ -24,7 +25,13 @@ variable:
           example: ''
     responses:
       '200':
-        description: ''
+        description: 'Granularity -1 is the reference. Granularities 0 to 3 share the fuller shape (verified 2026-12-02).'
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: 'schemas/variable.ref.yml'
+                - $ref: 'schemas/variable.read.yml'
       '400':
         $ref: '../responses/BadRequest.yml'
       '401':
@@ -42,8 +49,8 @@ variable:
       - Variable
     summary: Create Variable
     description: >-
-      Create a new variable. Required parameters for the creation of this
-      entity are "title", "templateType" and "world".
+      Create a new variable. `collection` and `world` are objects with an id.
+      A plain string for either returns 422 (verified 2026-12-02).
     operationId: createVariable
     requestBody:
       content:
@@ -52,8 +59,13 @@ variable:
             type: object
             properties:
               collection:
-                type: string
-                example: '{{variableCollectionId}}'
+                type: object
+                description: 'Verified 2026-12-02: a plain string returns 422 (Doctrine uuid conversion). Send {id}.'
+                required: [id]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
               k:
                 type: string
                 example: key
@@ -64,14 +76,21 @@ variable:
                 type: string
                 example: value
               world:
-                type: string
-                example: '{{worldId}}'
+                type: object
+                description: 'Verified 2026-12-02: a plain string returns 422 (No World Id Provided). Send {id}.'
+                required: [id]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
           example:
-            collection: '{{variableCollectionId}}'
+            collection:
+              id: "00000000-0000-4000-8000-000000000001"
             k: key
             type: string
             v: value
-            world: '{{worldId}}'
+            world:
+              id: "00000000-0000-4000-8000-000000000002"
     responses:
       '200':
         description: ''

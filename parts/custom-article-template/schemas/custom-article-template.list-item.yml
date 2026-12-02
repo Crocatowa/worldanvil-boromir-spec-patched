@@ -1,0 +1,45 @@
+type: object
+title: Custom Article Template List Item
+description: 'The item shape returned by the user-level and world-level custom article template lists. Verified 2026-12-01 on the user-level list (one item, POST /user/custom_article_templates). Most fields were null on that item. The world-level list returned no items for the test world, so its item shape is the same by assumption only.'
+properties:
+  id:
+    type: string
+    format: uuid
+  title:
+    type: string
+    example: "Probe custom template renamed"
+  slug:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  isWip:
+    type: boolean
+    nullable: true
+  isDraft:
+    type: boolean
+    nullable: true
+  entityClass:
+    type: string
+    enum: [ CustomArticleTemplate ]
+  icon:
+    type: string
+    nullable: true
+  url:
+    type: string
+    nullable: true
+  subscribergroups:
+    type: array
+    items:
+      type: object
+  folderId:
+    type: string
+    nullable: true
+  tags:
+    type: string
+    nullable: true
+  updateDate:
+    type: string
+    nullable: true
+    description: 'Null on the verified item. The envelope shape used by other entities is not verified for templates.'

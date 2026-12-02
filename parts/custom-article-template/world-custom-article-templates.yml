@@ -1,0 +1,52 @@
+# Route validated live (2026-12-01): POST /world/custom_article_templates returns 200 with the
+# standard `entities` envelope. The user-level template created for the probe did NOT appear in this
+# world list, so this list does not cover user-level templates. The item shape is the one in
+# schemas/custom-article-template.list-item.yml, verified on the user-level list only.
+world-custom-article-templates:
+  post:
+    tags:
+      - Custom Article Template
+    summary: List Custom Article Templates By World
+    description: >-
+      Route exists and returns the standard list envelope. Observed on 2026-12-01 with an empty
+      `entities` array for the test world, including after a user-level template was created. Items
+      are assumed to use the user-level list item shape; a world-level item has not been observed.
+    operationId: listCustomArticleTemplatesByWorld
+    parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/limit.yml#/General'
+    responses:
+      '200':
+        description: 'Standard list envelope. `entities` was empty in the 2026-12-01 probe.'
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: 'schemas/custom-article-template.list-item.yml'
+      '400':
+        $ref: '../responses/BadRequest.yml'
+      '401':
+        $ref: '../responses/Unauthorized.yml'
+      '403':
+        $ref: '../responses/Forbidden.yml'
+      '404':
+        $ref: '../responses/NotFound.yml'
+      '405':
+        $ref: '../responses/MethodNotAllowed.yml'
+      '422':
+        $ref: '../responses/UnprocessableEntity.yml'

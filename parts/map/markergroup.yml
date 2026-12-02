@@ -23,7 +23,7 @@ markergroup:
         content:
           application/json:
             schema:
-              oneOf:
+              anyOf:
                 - $ref: 'schemas/markergroup.ref.yml'
                 - $ref: 'schemas/markergroup.zero.yml'
                 - $ref: 'schemas/markergroup.two.yml'

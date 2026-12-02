@@ -40,6 +40,8 @@ BlockTemplatePartRef:
       readOnly: true
     subscribergroups:
       type: array
+      items:
+        $ref: '../../subscribergroup/schemas/subscribergroup.ref.yml'
       readOnly: true
       example: []
     folderId:
@@ -60,11 +62,11 @@ BlockTemplatePartReturnRef:
       description: Basic identifying metadata of a statblock template part.
       properties:
         isEditable:
-          type: string
+          type: boolean
           nullable: true
           readOnly: true
         success:
-          type: string
+          type: boolean
           nullable: true
           readOnly: true
 BlockTemplatePart:

@@ -105,12 +105,14 @@ properties:
         type: string
         format: uuid
   group:
+    description: 'A markergroup id. A real markergroup persists (verified 2026-12-02). A layer id returns 422 "No marker group found for reference". A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   targetLocation:
+    description: 'A location article id. A real id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
@@ -123,24 +125,28 @@ properties:
         type: string
         format: uuid
   targetOrganization:
+    description: 'An organization article id. A real id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   targetArticle:
+    description: 'A real article id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   targetCategory:
+    description: 'A real category id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   targetHistoricalEntry:
+    description: 'A real history id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:

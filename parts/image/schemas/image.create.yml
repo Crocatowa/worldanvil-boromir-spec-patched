@@ -1,0 +1,35 @@
+# Authored from live-probe captures (2026-12-01), test world. Verified: the create is a metadata-only record. Each of
+# filename, state, isFeatured and data was reported missing in turn (422). With all four present plus title and world,
+# PUT returned 200 with an integer id. data was accepted as an empty string and as an empty object.
+type: object
+title: Image - Create
+description: 'Request body for `PUT /image`. Verified 2026-12-01: a record is created with `filename`, `state`, `isFeatured` and `data` present (200). The server replaces `filename` with a generated name. The read shows an empty `extension`, which suggests no binary was stored; that was not checked further. `title` and `world` were accepted but were not tested as required.'
+required:
+  - filename
+  - state
+  - isFeatured
+  - data
+properties:
+  filename:
+    type: string
+    example: probe.png
+    description: 'Replaced by a generated name on the server (verified).'
+  state:
+    type: string
+    enum: [ public, private ]
+  isFeatured:
+    type: boolean
+  data:
+    description: 'Required by the server (verified). An empty string and an empty object were both accepted. The content of a real binary is not verified.'
+    oneOf:
+      - type: string
+      - type: object
+  title:
+    type: string
+    example: Probe image
+  world:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid

@@ -7,11 +7,11 @@ properties:
     type: string
     format: uuid
     nullable: false
-    isReadOnly: true
+    readOnly: true
   title: 
     type: string
     example: "Custom Article Template Name"
-    isReadOnly: true
+    readOnly: true
   slug: 
     type: string
     nullable: true
@@ -35,6 +35,8 @@ properties:
     nullable: true
   subscribergroups:
     type: array
+    items:
+      $ref: '../subscribergroup/schemas/subscribergroup.ref.yml'
     example: []
   folderId: 
     type: string

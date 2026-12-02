@@ -1,0 +1,121 @@
+# Authored from live-probe captures (2026-12-01).
+# Verified: POST /user/notebooks with {limit, offset} returns HTTP 200 `{success: true, entities: [...]}`.
+# Item shape verified against a 3-entry capture (nb-list-user): the 16 keys below, which match the
+# reference granularity (-1) fields plus isSelected, weight and editor. `editor` was null in every
+# capture, so its type is unverified. See docs/api-expansion-cross-reference-2026-12.md.
+user-notebooks:
+  post:
+    tags:
+    - Notebook
+    summary: List Notebooks By User
+    description: >-
+      Paged list of notebooks owned by a user. Scoped to the id of the authenticated user (as seen by `GET /identity`).
+      Body carries `limit`/`offset` as integers. Verified live 2026-12-01 with 3 notebooks in the list.
+    operationId: listNotebooksByUser
+    parameters:
+    - name: id
+      in: query
+      required: true
+      description: The id of the user to list notebooks for.
+      schema:
+        type: string
+        format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              limit:
+                type: integer
+                minimum: 1
+                maximum: 50
+                default: 50
+              offset:
+                type: integer
+                minimum: 0
+                default: 0
+    responses:
+      '200':
+        description: The page of entities.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                entities:
+                  type: array
+                  items:
+                    $ref: '#/user-notebooks-item'
+      '400':
+        $ref: ../responses/BadRequest.yml
+      '401':
+        $ref: ../responses/Unauthorized.yml
+      '403':
+        $ref: ../responses/Forbidden.yml
+      '404':
+        $ref: ../responses/NotFound.yml
+      '405':
+        $ref: ../responses/MethodNotAllowed.yml
+      '422':
+        $ref: ../responses/UnprocessableEntity.yml
+
+user-notebooks-item:
+  type: object
+  description: One notebook in a user's list. Verified 2026-12-01 (3 entries).
+  properties:
+    id:
+      type: string
+      format: uuid
+    title:
+      type: string
+      example: "Notebook Title"
+    slug:
+      type: string
+      nullable: true
+    state:
+      type: string
+      nullable: true
+    isWip:
+      type: boolean
+      nullable: true
+    isDraft:
+      type: boolean
+      nullable: true
+    entityClass:
+      type: string
+      enum: [ Notebook ]
+    icon:
+      type: string
+      nullable: true
+      example: "fa-solid fa-notebook"
+    url:
+      type: string
+      nullable: true
+    subscribergroups:
+      type: array
+      items:
+        $ref: '../subscribergroup/schemas/subscribergroup.ref.yml'
+      example: []
+    folderId:
+      type: string
+      format: uuid
+      nullable: true
+    tags:
+      type: string
+      nullable: true
+    updateDate:
+      $ref: '../schemas/date-envelope.yml'
+    isSelected:
+      type: integer
+      format: int32
+    weight:
+      type: integer
+      format: int32
+    editor:
+      type: string
+      nullable: true
+      description: Null in all captures. Type not verified.

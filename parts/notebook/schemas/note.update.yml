@@ -13,8 +13,9 @@ properties:
     type: string
     example: "Note Content"
   importance: 
-    type: string
+    type: integer
     nullable: true
+    description: 'Verified 2026-12-02: a string PATCH returned 200 but did not persist; read back integer 0.'
   color: 
     type: string
     nullable: true
@@ -27,12 +28,14 @@ properties:
     format: int32
     enum: [ 0, 1 ]
   campaign:
+    description: 'A real campaign id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
         type: string
         format: uuid
   session:
+    description: 'A session id taken from campaign.sessions persists (verified 2026-12-02, session 72c9794e-e818-4800-bb13-a3d3ed78410c). There is no public /session route. A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
@@ -51,6 +54,7 @@ properties:
         type: string
         format: uuid
   article:
+    description: 'A real article id persists (verified 2026-12-02). A non-existent UUID returns HTML 500.'
     type: object
     properties:
       id:
